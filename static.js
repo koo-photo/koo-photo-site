@@ -59,7 +59,7 @@ const tabs=cats.map(c=>`<a href="${U('price-'+c.id)}">${c.n}</a>`).join('');
 const body=(k)=>{
  const [p,b]=k.split('-');let s=parts[p==='works'?'works':p];
  if(p==='gallery')s=fill(s,'gal2',wall(P.works.filter(w=>w.c===b))),s=b==='live'?s:s.replace('id="movies"','id="movies" hidden'),s=s.replace(/data-g="(\w+)"/g,(m,g)=>g===b?m:m+' hidden');
- if(p==='price'){const c=cats.find(x=>x.id===b),i=P.price[b];s=fill(fill(fill(fill(setImg(s,'pImg',i),'ptabs',tabs),'pName',c.n),'menu',rows(b)),'pNote',esc(c.note));s=fill(s,'pCap',esc(i.cap))}
+ if(p==='price'){const c=cats.find(x=>x.id===b),i=P.price[b];s=fill(fill(fill(fill(setImg(s,'pImg',i),'ptabs',tabs),'pName',c.n),'menu',rows(b)),'pNote',esc(c.note));s=fill(s,'pCap',esc(i.cap));const V=b==='movie'&&P.videos||[];if(V.length)s=swap(swap(fill(s,'vids',V.map(v=>`<div><a class="vid${v.v?' v':''}" data-v="${v.id}" href="https://${v.v?'www.youtube.com/shorts/':'youtu.be/'}${v.id}" target="_blank" rel="noopener" aria-label="${esc(v.cap||'動画')}を再生"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""></a>${v.cap?`<p class="small">${esc(v.cap)}</p>`:''}</div>`).join('')),'id="vids" hidden','id="vids"'),'id="pPic"','id="pPic" hidden')}
  if(p==='gallery'||p==='price')s=s.replace(/<h2>(.*?)<\/h2>/,`<h1>${p==='gallery'?`ギャラリー<span class="vh">：${KIND[b]}</span>`:`料金<span class="vh">：${cats.find(x=>x.id===b).n}</span>`}</h1>`);
  if(p==='delivery'||p==='contact')s=s.replace(/<h2>(.*?)<\/h2>/,'<h1>$1</h1>');
  return s};
@@ -89,6 +89,7 @@ if(C.ga4)parts.delivery=parts.delivery.replace('  </dl>','   <div><dt>アクセ�
 
 // ---- 書き出し ----
 const out=process.env.OUT_DIR||'docs';fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out);
+for(const v of P.videos||[])if(!/^[\w-]{11}$/.test(v.id))throw Error('動画IDが違います');
 const w=(f,s)=>{const p=path.join(out,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,s)};
 const used=new Set([P.me,...Object.values(P.price),...P.works].map(p=>p.src));
 fs.mkdirSync(out+'/img');for(const s of used)fs.copyFileSync(s,path.join(out,s));fs.copyFileSync('og.jpg',out+'/og.jpg');fs.copyFileSync('photos.json',out+'/photos.json');fs.copyFileSync('fare.json',out+'/fare.json');fs.copyFileSync('schedule.json',out+'/schedule.json');

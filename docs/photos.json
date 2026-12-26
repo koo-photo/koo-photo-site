@@ -95,16 +95,14 @@
    "cap": "佐藤 花子 @stxhnk",
    "alt": "シャボン玉をふくらませる横顔",
    "r": 1.5056,
-   "c": "portrait",
-   "s": 1
+   "c": "portrait"
   },
   {
    "src": "img/midnightsheep.jpg",
    "cap": "ミッドナイトシープ @sheep__band",
    "alt": "夕暮れの川に立つ3人組バンド",
    "r": 1.5056,
-   "c": "artist",
-   "s": 1
+   "c": "artist"
   },
   {
    "src": "img/sheepman.jpg",
@@ -133,6 +131,46 @@
    "alt": "丸い窓から外を見る人",
    "r": 1.5056,
    "c": "portrait"
+  },
+  {
+   "src": "img/u-my4el67o-1.jpg",
+   "cap": "突発的犯行 @toppatsuteki_hankou",
+   "alt": "キーボードとドラムを前にした2人組バンド",
+   "r": 1.5004,
+   "c": "artist",
+   "s": 1
+  },
+  {
+   "src": "img/u-my4eq2w0-2.jpg",
+   "cap": "よな @_47msfr",
+   "alt": "大きな丸い灯りに頬を寄せる人",
+   "r": 1.5004,
+   "c": "portrait"
+  },
+  {
+   "src": "img/u-my4ey1w1-3.jpg",
+   "cap": "ことみ @harp_heart_2",
+   "alt": "落書きのあるガラス扉の向こうからこちらを見る人",
+   "r": 1.5004,
+   "c": "portrait",
+   "s": 1
+  },
+  {
+   "src": "img/u-my4f3z8r-4.jpg",
+   "cap": "the Stan's @the_staaaans",
+   "alt": "夜のライブハウスの前でポーズをとる4人組バンド",
+   "r": 1.5004,
+   "c": "live"
+  }
+ ],
+ "videos": [
+  {
+   "id": "mlZhW7cMDzE",
+   "cap": "花酔い「膝栗毛」ライブ映像"
+  },
+  {
+   "id": "1Ur_70bHpqE",
+   "cap": "花酔い「宝石」ライブ映像"
   }
  ]
 }

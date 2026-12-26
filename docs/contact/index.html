@@ -194,9 +194,15 @@ form [aria-invalid=true]{border:2px solid #c02616}
 <style>
 .pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,4vw,56px);align-items:start}
 .pg h3{font-size:clamp(20px,5.6vw,24px)}.pg figure .small{margin-top:8px}
+.vids{display:grid;gap:26px}
+.vid{position:relative;display:block;aspect-ratio:16/9;background:#1d2b36;color:#fff;overflow:hidden;text-decoration:none}
+.vid.v{aspect-ratio:9/16;width:min(100%,320px);margin:auto}
+.vid img,.vid iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.vid svg{position:absolute;inset:0;margin:auto;width:64px;height:64px;padding:16px 14px 16px 18px;border-radius:50%;background:#000a;fill:#fff}
+.vid:hover svg{background:#000}
 .pg .rule{margin-top:14px}
 .sum .btn{flex:1 1 220px;margin-top:16px}.sum .ab{margin-top:16px;min-height:54px}
-@media(max-width:820px){.pg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.pg{grid-template-columns:minmax(0,1fr)}.pg:has(#vids:not([hidden])) figure{order:2}}
 </style>
 
 
@@ -268,7 +274,7 @@ form [aria-invalid=true]{border:2px solid #c02616}
 
 
 <style>
-#p-photos h3{margin:36px 0 14px}.card .ck{display:flex;align-items:center;gap:10px;min-height:44px}.card .ck input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--ink)}
+#p-photos h3{margin:36px 0 14px}.vadd{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.vadd input{flex:1 1 240px;min-height:48px;padding:8px 12px;border:1px solid #8a8a8a;border-radius:0;font:500 16px/1.6 var(--body)}#vMsg:empty{display:none}.card .ck{display:flex;align-items:center;gap:10px;min-height:44px}.card .ck input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--ink)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:32px 18px}
 .card .ph{position:relative;display:block;width:100%;padding:0;border:0;aspect-ratio:3/2;background:var(--soft)}
 .card .ph img{position:absolute;inset:0;height:100%;object-fit:contain}
@@ -283,7 +289,7 @@ footer{border-top:1px solid var(--line);padding:22px var(--g) 30px;display:flex;
 footer a{padding:10px 0}
 </style>
 
-<script src="/pages.js?v=242a2592"></script>
+<script src="/pages.js?v=e31aa8bb"></script>
 <footer><a href="https://www.instagram.com/_koo_photo_">Instagram</a><a href="https://x.com/_koo_photo_">X</a></footer>
 
 <script>
@@ -314,7 +320,16 @@ function lay(el,keep){
  el.innerHTML=c.map(x=>`<div>${x.s}</div>`).join('');
 }
 function gallery(){lay($('gal'),()=>true);if(KIND[sub])lay($('gal2'),w=>w.c===sub);$('movies').hidden=sub!=='live';document.querySelectorAll('#gBtn [data-g]').forEach(x=>x.hidden=x.dataset.g!==sub)}
-function pricePic(){const p=P&&P.price[sub];if(!p)return;const m=$('pImg');if(m.getAttribute('src')!==url(p))m.src=url(p);m.alt=p.alt||p.cap;m.style.aspectRatio=ratio(p);$('pCap').textContent=p.cap}
+/* ---- 動画撮影・編集のYouTube動画（photos.json の videos。v は縦動画）。押すまでYouTubeは読み込まない ---- */
+const vidId=u=>{u=u.trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed)\/)([\w-]{11})(?![\w-])/);return m?{id:m[1],v:/\/shorts\//.test(u)?1:undefined}:null};
+const okVid=v=>v&&/^[\w-]{11}$/.test(v.id);
+const vidHtml=v=>`<div><a class="vid${v.v?' v':''}" data-v="${v.id}" href="https://${v.v?'www.youtube.com/shorts/':'youtu.be/'}${v.id}" target="_blank" rel="noopener" aria-label="${esc(v.cap||'動画')}を再生"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l17 10L5 22z"/></svg></a>${v.cap?`<p class="small">${esc(v.cap)}</p>`:''}</div>`;
+function vids(){
+ const l=sub==='movie'&&P&&P.videos||[], h=l.map(vidHtml).join('');
+ $('pPic').hidden=!!l.length;$('vids').hidden=!l.length;if($('vids').dataset.h!==h){$('vids').innerHTML=h;$('vids').dataset.h=h}
+}
+$('vids').onclick=e=>{const a=e.target.closest('[data-v]');if(!a||window.claude)return;e.preventDefault();const d=document.createElement('div');d.className=a.className;d.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${a.dataset.v}?autoplay=1&playsinline=1&rel=0" title="${a.getAttribute('aria-label')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;a.replaceWith(d)};
+function pricePic(){vids();const p=P&&P.price[sub];if(!p)return;const m=$('pImg');if(m.getAttribute('src')!==url(p))m.src=url(p);m.alt=p.alt||p.cap;m.style.aspectRatio=ratio(p);$('pCap').textContent=p.cap}
 let had=cols();addEventListener('resize',()=>{if(P&&cols()!==had){had=cols();gallery()}});
 /* ---- ホームのスライド：「写真の編集」で「ホームのスライドに出す」を選んだ写真（photos.json の s） ---- */
 const SLIDE_SEC=5;                              /* 何秒ごとに次の写真へ進むか */
@@ -349,9 +364,10 @@ const card=(p,k,cl,t='')=>{const i=k[0]==='w'?+k.slice(1):-1;return `<div class=
 ${i<0?'':`<label>ギャラリーの種類<select id="kind-${k}" data-f="c">${Object.entries(KIND).map(([v,t])=>`<option value="${v}" ${p.c===v?'selected':''}>${t}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" data-f="s" ${p.s?'checked':''}>ホームのスライドに出す</label><div class="ops"><button type="button" class="ab" data-a="up" ${i?'':'disabled'}>前へ</button><button type="button" class="ab" data-a="down" ${i<P.works.length-1?'':'disabled'}>後ろへ</button><button type="button" class="ab" data-a="del" ${P.works.length>1?'':'disabled'}>外す</button></div>`}</div>`};
 function admin(){
  $('cMain').innerHTML=cats.map(c=>card(P.price[c.id],'p-'+c.id,'写っている人・ID',`料金：${c.n}`)).join('')+card(P.me,'me','撮影した人・ID','プロフィール');
+ $('cVid').innerHTML=(P.videos||[]).map((v,i)=>`<div class="card" data-k="v${i}">${vidHtml({...v,cap:''})}<label>動画の名前<input type="text" data-f="cap" value="${esc(v.cap)}"></label><div class="ops"><button type="button" class="ab" data-a="up" ${i?'':'disabled'}>前へ</button><button type="button" class="ab" data-a="down" ${i<P.videos.length-1?'':'disabled'}>後ろへ</button><button type="button" class="ab" data-a="del">外す</button></div></div>`).join('');
  $('cWorks').innerHTML=P.works.map((p,i)=>card(p,'w'+i,'写っている人・ID')).join('');
 }
-const get=k=>k[0]==='w'?P.works[+k.slice(1)]:k[0]==='p'?P.price[k.slice(2)]:P[k];
+const get=k=>k[0]==='v'?P.videos[+k.slice(1)]:k[0]==='w'?P.works[+k.slice(1)]:k[0]==='p'?P.price[k.slice(2)]:P[k];
 const dirty=()=>JSON.stringify(P)!==JSON.stringify(P0);
 function changed(msg){site();const d=dirty();$('phSave').disabled=$('phQuit').disabled=!d||busy;$('phMsg').textContent=msg??(d?'まだ保存していません。ほかのページで見え方を確かめられます。':'')}
 async function shrink(file){
@@ -381,14 +397,22 @@ async function take(files,k){
 }
 $('phFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)take(fs,target)};
 const choose=k=>{target=k;$('phFile').multiple=!k;$('phFile').click()};
+$('vAdd').onclick=()=>{
+ if(!P||busy)return;const v=vidId($('vUrl').value);
+ if(!v){$('vMsg').textContent='YouTubeの動画のURLを確かめてください。';return}
+ if((P.videos||=[]).some(x=>x.id===v.id)){$('vMsg').textContent='この動画はもう入っています。';return}
+ P.videos.push({id:v.id,cap:'',v:v.v});$('vUrl').value='';$('vMsg').textContent='追加しました。動画の名前を入れて、下の「保存する」を押してください。';admin();changed();
+};
+$('vUrl').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('vAdd').click()}};
 $('phAdd').onclick=()=>P&&choose(null);
 $('p-photos').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||busy)return;
  const k=b.closest('.card').dataset.k,i=+k.slice(1),a=b.dataset.a;
  if(a==='swap')return choose(k);
- if(a==='del')P.works.splice(i,1);else{const j=a==='up'?i-1:i+1;[P.works[i],P.works[j]]=[P.works[j],P.works[i]];}
+ const L=k[0]==='v'?P.videos:P.works;
+ if(a==='del')L.splice(i,1);else{const j=a==='up'?i-1:i+1;[L[i],L[j]]=[L[j],L[i]];}
  admin();changed();
- if(a!=='del')document.querySelector(`[data-k="w${a==='up'?i-1:i+1}"] [data-a="${a}"]`)?.focus();
+ if(a!=='del')document.querySelector(`[data-k="${k[0]}${a==='up'?i-1:i+1}"] [data-a="${a}"]`)?.focus();
 });
 $('p-photos').addEventListener('input',e=>{if(e.target.dataset.f){get(e.target.closest('.card').dataset.k)[e.target.dataset.f]=e.target.type==='checkbox'?(e.target.checked?1:undefined):e.target.value;changed()}});
 for(const t of['dragover','dragleave','drop'])$('p-photos').addEventListener(t,e=>{
@@ -421,7 +445,7 @@ $('phSave').onclick=async()=>{
 addEventListener('beforeunload',e=>{if(P&&dirty())e.preventDefault()});
 photosReady.then(j=>{
  if(!okSrc(j.me)||!Array.isArray(j.works))throw 0;
- j.works=j.works.filter(okSrc);j.price=j.price||{};for(const c of cats)if(!okSrc(j.price[c.id]))j.price[c.id]={...j.works[0]};for(const w of j.works)if(!KIND[w.c])w.c='live';P=j;P0=copyOf(j);site();admin();if(viewNow()[2]==='s-profile')go();
+ j.works=j.works.filter(okSrc);j.videos=(j.videos||[]).filter(okVid);j.price=j.price||{};for(const c of cats)if(!okSrc(j.price[c.id]))j.price[c.id]={...j.works[0]};for(const w of j.works)if(!KIND[w.c])w.c='live';P=j;P0=copyOf(j);site();admin();if(viewNow()[2]==='s-profile')go();
 }).catch(()=>{$('gal').textContent=$('gal2').textContent='写真を読み込めませんでした。ページを開き直してください。';$('phAdd').disabled=true});
 let cur=0, list=[];
 const show=i=>{cur=(i+list.length)%list.length;const w=works[list[cur]];$('boxImg').src=url(w);$('boxImg').alt=w.alt||w.cap;$('boxCap').textContent=w.cap};
