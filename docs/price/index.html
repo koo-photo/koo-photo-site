@@ -62,7 +62,7 @@ const VIEWS={works:['works'],'gallery-live':['gallery','live'],'gallery-artist':
  delivery:['delivery'],profile:['works','','s-profile'],contact:['contact'],photos:['photos'],
  calendar:['contact','','s-calendar'],edit:['contact','','s-calendar'],request:['contact','','s-request'],
  gallery:['gallery','live'],'gallery-music':['gallery','live'],price:['price','live'],order:['price','live']};
-const PATHS={"works":"/","gallery-live":"/gallery/","gallery-artist":"/gallery/artist/","gallery-portrait":"/gallery/portrait/","price-live":"/price/","price-portrait":"/price/portrait/","price-artist":"/price/artist/","price-movie":"/price/movie/","price-edit":"/price/edit/","delivery":"/info/","contact":"/contact/"}, TITLES={"/":"こうへい | ライブ撮影・アーティスト写真のカメラマン（東京・神奈川）","/gallery/":"ライブ写真のギャラリー | こうへい","/gallery/artist/":"アーティスト写真（アー写）のギャラリー | こうへい","/gallery/portrait/":"ポートレート写真のギャラリー | こうへい","/price/":"ライブ撮影の料金 8,800円〜 | こうへい","/price/portrait/":"プロフィール・ポートレート撮影の料金 10,000円〜 | こうへい","/price/artist/":"アーティスト写真（アー写）撮影の料金 22,000円〜 | こうへい","/price/movie/":"MV・ショート動画の撮影と編集の料金 | こうへい","/price/edit/":"YouTube動画の編集の料金 5,000円〜 | こうへい","/info/":"ご依頼の流れ・納期・キャンセル料 | こうへい","/contact/":"ご相談・お問い合わせ・空き状況 | こうへい"};
+const PATHS={"works":"/","gallery-live":"/gallery/","gallery-artist":"/gallery/artist/","gallery-portrait":"/gallery/portrait/","price-live":"/price/","price-portrait":"/price/portrait/","price-artist":"/price/artist/","price-movie":"/price/movie/","price-edit":"/price/edit/","delivery":"/info/","contact":"/contact/"}, TITLES={"/":"こうへい | ライブ撮影・アーティスト写真のカメラマン（東京・神奈川）","/gallery/":"ライブ写真のギャラリー | こうへい","/gallery/artist/":"アーティスト写真（アー写）・ジャケット写真のギャラリー | こうへい","/gallery/portrait/":"ポートレート写真のギャラリー | こうへい","/price/":"ライブ撮影の料金 8,800円〜 | こうへい","/price/portrait/":"プロフィール・ポートレート撮影の料金 10,000円〜 | こうへい","/price/artist/":"アーティスト写真（アー写）・ジャケット写真撮影の料金 22,000円〜 | こうへい","/price/movie/":"MV・ショート動画の撮影と編集の料金 | こうへい","/price/edit/":"YouTube動画の編集の料金 5,000円〜 | こうへい","/info/":"ご依頼の流れ・納期・キャンセル料 | こうへい","/contact/":"ご相談・お問い合わせ・空き状況 | こうへい"};
 const byPath=()=>Object.keys(PATHS).find(k=>PATHS[k]===location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/'));
 const viewNow=()=>VIEWS[location.hash.slice(1)]||VIEWS[byPath()]||VIEWS.works;
 document.body.dataset.p=viewNow()[0];
@@ -175,7 +175,7 @@ form [aria-invalid=true]{border:2px solid #c02616}
  <div class="wide">
   <h1>料金<span class="vh">：ライブ撮影</span></h1>
   <p>メニューを選ぶと概算が出ます。ほかの種類と組み合わせることもできます。</p>
-  <div class="tabs" id="ptabs" role="navigation" aria-label="撮影の種類"><a href="/price/">ライブ撮影</a><a href="/price/portrait/">プロフィール・ポートレート撮影</a><a href="/price/artist/">アーティスト写真</a><a href="/price/movie/">動画撮影・編集</a><a href="/price/edit/">YouTube動画の編集</a></div>
+  <div class="tabs" id="ptabs" role="navigation" aria-label="撮影の種類"><a href="/price/">ライブ撮影</a><a href="/price/portrait/">プロフィール・ポートレート撮影</a><a href="/price/artist/">アーティスト写真/ジャケット写真</a><a href="/price/movie/">動画撮影・編集</a><a href="/price/edit/">YouTube動画の編集</a></div>
   <div class="pg">
    <figure><img id="pImg" src="img/renge.jpg" alt="赤と青の照明の中で歌うギターボーカル" style="aspect-ratio:1.5056"><figcaption class="small" id="pCap">花酔い レンゲ @renge_8741</figcaption></figure>
    <div>
@@ -236,7 +236,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cats=[
  {id:'live',n:'ライブ撮影',note:'交通費別。深夜帯は割増になります。時間や場所により料金が変わります。'},
  {id:'portrait',n:'プロフィール・ポートレート撮影',note:''},
- {id:'artist',n:'アーティスト写真',note:'交通費別。時間により料金が変わります。深夜帯は加算になります。'},
+ {id:'artist',n:'アーティスト写真/ジャケット写真',note:'交通費別。時間により料金が変わります。深夜帯は加算になります。'},
  {id:'movie',n:'動画撮影・編集',note:'交通費別。深夜帯は加算になります。'},
  {id:'edit',n:'YouTube動画の編集',note:'素材量や尺により料金が変わります。素材とトンマナをお送りください。'}
 ];
@@ -246,7 +246,7 @@ const urls={}, blobs={};                       /* 保存前に選んだ写真 */
 const url=p=>urls[p.src]||p.src, ratio=p=>+p.r||1.5;
 const okSrc=p=>p&&/^img\/[\w-]+\.jpg$/.test(p.src);
 const pic=p=>`<img src="${esc(url(p))}" alt="${esc(p.alt||p.cap)}" style="aspect-ratio:${ratio(p)}">`;
-const cols=()=>innerWidth<720?2:3, KIND={live:'ライブ',artist:'アーティスト写真',portrait:'ポートレート'};
+const cols=()=>innerWidth<720?2:3, KIND={live:'ライブ',artist:'アーティスト写真/ジャケット写真',portrait:'ポートレート'};
 let sub='';
 /* 写真は切り抜かず、短い列から順に置いていく */
 function lay(el,keep){

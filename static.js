@@ -6,7 +6,7 @@ let H=fs.readFileSync('index.html','utf8');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'), yen=n=>n.toLocaleString('ja-JP')+'円';
 const swap=(s,a,b)=>{if(!s.includes(a))throw Error('見つからない: '+a.slice(0,60));return s.split(a).join(b)};
 const lit=n=>{const i=H.indexOf(`const ${n}=[`),j=H.indexOf('\n];',i);if(i<0||j<0)throw Error(n);return Function('return '+H.slice(i+`const ${n}=`.length,j+2))()};
-const cats=lit('cats'),items=lit('items'),KIND={live:'ライブ',artist:'アーティスト写真',portrait:'ポートレート'};
+const cats=lit('cats'),items=lit('items'),KIND={live:'ライブ',artist:'アーティスト写真/ジャケット写真',portrait:'ポートレート'};
 for(const w of P.works)if(!KIND[w.c])throw Error('写真の種類が違います: '+w.src);
 
 // ---- ページ一覧（キーは index.html の #名前） ----
@@ -15,11 +15,11 @@ const N='こうへい';
 const PG={
  works:{u:'/',t:`${N} | ライブ撮影・アーティスト写真のカメラマン（東京・神奈川）`,d:'東京・神奈川で活動するカメラマン、こうへい（_Koo_photo_）のポートフォリオ。バンドのライブ撮影（写真・映像）、アーティスト写真、ジャケット写真など。料金の概算と空き状況をサイトで確認できます。'},
  'gallery-live':{u:'/gallery/',n:'ギャラリー（ライブ）',t:`ライブ写真のギャラリー | ${N}`,d:'こうへいが撮影したバンドのライブ写真とライブ映像の作品一覧。'},
- 'gallery-artist':{u:'/gallery/artist/',n:'ギャラリー（アーティスト写真）',t:`アーティスト写真（アー写）のギャラリー | ${N}`,d:'こうへいが撮影したバンドのアーティスト写真、ジャケット写真の作品一覧。'},
+ 'gallery-artist':{u:'/gallery/artist/',n:'ギャラリー（アーティスト写真/ジャケット写真）',t:`アーティスト写真（アー写）・ジャケット写真のギャラリー | ${N}`,d:'こうへいが撮影したバンドのアーティスト写真、ジャケット写真の作品一覧。'},
  'gallery-portrait':{u:'/gallery/portrait/',n:'ギャラリー（ポートレート）',t:`ポートレート写真のギャラリー | ${N}`,d:'こうへいが撮影したポートレート写真の作品一覧。'},
  'price-live':{u:'/price/',n:'ライブ撮影の料金',t:`ライブ撮影の料金 ${from('live')}〜 | ${N}`,d:`バンドのライブ撮影は30分以内${from('live')}〜、60分以内16,500円〜、イベント通し・ワンマン22,000円〜（税込、交通費別）。写真は当日〜1日後に納品。東京・神奈川。`},
  'price-portrait':{u:'/price/portrait/',n:'プロフィール・ポートレート撮影の料金',t:`プロフィール・ポートレート撮影の料金 ${from('portrait')}〜 | ${N}`,d:`プロフィール写真・ポートレートの撮影は、撮影時間1時間、40カットで${from('portrait')}〜。納期は1週間程度です。`},
- 'price-artist':{u:'/price/artist/',n:'アーティスト写真の料金',t:`アーティスト写真（アー写）撮影の料金 ${from('artist')}〜 | ${N}`,d:`バンド・アーティストの写真撮影は、1〜1.5時間、30枚以上の納品で${from('artist')}〜（税込、交通費別）。納期は1週間程度です。`},
+ 'price-artist':{u:'/price/artist/',n:'アーティスト写真/ジャケット写真の料金',t:`アーティスト写真（アー写）・ジャケット写真撮影の料金 ${from('artist')}〜 | ${N}`,d:`アーティスト写真・ジャケット写真の撮影は、1〜1.5時間、30枚以上の納品で${from('artist')}〜（税込、交通費別）。納期は1週間程度です。`},
  'price-movie':{u:'/price/movie/',n:'動画撮影・編集の料金',t:`MV・ショート動画の撮影と編集の料金 | ${N}`,d:'SNS縦動画（ショート動画）の撮影33,000円〜、MV撮影44,000円〜（交通費別）。'},
  'price-edit':{u:'/price/edit/',n:'YouTube動画の編集の料金',t:`YouTube動画の編集の料金 ${from('edit')}〜 | ${N}`,d:`YouTube動画の編集は1分尺${from('edit')}〜。カット、テロップ、SE、BGMなど。納期は3〜7日です。`},
  delivery:{u:'/info/',n:'ご案内',t:`ご依頼の流れ・納期・キャンセル料 | ${N}`,d:'撮影のご依頼の流れ、ライブ写真・映像の納期、納品方法、キャンセル料、写真の使用、データの保存期間について。'},

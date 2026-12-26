@@ -114,7 +114,7 @@ dialog svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;s
 <section data-p="gallery">
  <div class="wide">
   <h2>ギャラリー</h2>
-  <div class="tabs" role="navigation" aria-label="ギャラリーの種類"><a href="#gallery-live">ライブ</a><a href="#gallery-artist">アーティスト写真</a><a href="#gallery-portrait">ポートレート</a></div>
+  <div class="tabs" role="navigation" aria-label="ギャラリーの種類"><a href="#gallery-live">ライブ</a><a href="#gallery-artist">アーティスト写真/ジャケット写真</a><a href="#gallery-portrait">ポートレート</a></div>
   <div class="gal" id="gal2"></div>
   <p class="after" id="movies">ライブ映像：<a href="https://youtu.be/mlZhW7cMDzE">花酔い「膝栗毛」</a>　<a href="https://youtu.be/1Ur_70bHpqE">花酔い「宝石」</a></p>
  </div>
@@ -326,7 +326,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cats=[
  {id:'live',n:'ライブ撮影',note:'交通費別。深夜帯は割増になります。時間や場所により料金が変わります。'},
  {id:'portrait',n:'プロフィール・ポートレート撮影',note:''},
- {id:'artist',n:'アーティスト写真',note:'交通費別。時間により料金が変わります。深夜帯は加算になります。'},
+ {id:'artist',n:'アーティスト写真/ジャケット写真',note:'交通費別。時間により料金が変わります。深夜帯は加算になります。'},
  {id:'movie',n:'動画撮影・編集',note:'交通費別。深夜帯は加算になります。'},
  {id:'edit',n:'YouTube動画の編集',note:'素材量や尺により料金が変わります。素材とトンマナをお送りください。'}
 ];
@@ -336,7 +336,7 @@ const urls={}, blobs={};                       /* 保存前に選んだ写真 */
 const url=p=>urls[p.src]||p.src, ratio=p=>+p.r||1.5;
 const okSrc=p=>p&&/^img\/[\w-]+\.jpg$/.test(p.src);
 const pic=p=>`<img src="${esc(url(p))}" alt="${esc(p.alt||p.cap)}" style="aspect-ratio:${ratio(p)}">`;
-const cols=()=>innerWidth<720?2:3, KIND={live:'ライブ',artist:'アーティスト写真',portrait:'ポートレート'};
+const cols=()=>innerWidth<720?2:3, KIND={live:'ライブ',artist:'アーティスト写真/ジャケット写真',portrait:'ポートレート'};
 let sub='';
 /* 写真は切り抜かず、短い列から順に置いていく */
 function lay(el,keep){
