@@ -21,11 +21,10 @@ node static.js && git add -A && git commit -m "更新" && git push
 
 `sync.js` が Google カレンダー（koo.photo.0116@gmail.com）の予定から `schedule.json` を作ります。
 
-- 終日の予定、または1日の合計が6時間以上 → ×（full）
-- 6時間未満の予定 → △（part）
-- 予定名に「無印」「バイト」「シフト」「出勤」がある → △
+- 予定がある日 → △（part）。長さや内容では分けない
+- ×（full）は、予定の編集画面で手で付ける
 - 予定の編集画面で手で変えた日は `manual.json` に残り、カレンダーより優先
-- `extra.json` は、カレンダーにないが△にする日の一覧（日付だけ）。撮影が入った日は×が優先
+- `extra.json` は、カレンダーにないが△にする日の一覧（日付だけ）
 - `calendar.json` は前回カレンダーから作った印。このリポジトリは公開なので、予定名や予定のJSONは絶対にコミットしない
 
     node sync.js <予定のJSON（リポジトリの外に置く）> <アーティファクトの schedule.json> && node static.js
