@@ -89,7 +89,7 @@ if(C.ga4)parts.delivery=parts.delivery.replace('  </dl>','   <div><dt>アクセ�
 const out=process.env.OUT_DIR||'docs';fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out);
 const w=(f,s)=>{const p=path.join(out,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,s)};
 const used=new Set([P.me,...Object.values(P.price),...P.works].map(p=>p.src));
-fs.mkdirSync(out+'/img');for(const s of used)fs.copyFileSync(s,path.join(out,s));fs.copyFileSync('og.jpg',out+'/og.jpg');fs.copyFileSync('photos.json',out+'/photos.json');fs.copyFileSync('schedule.json',out+'/schedule.json');
+fs.mkdirSync(out+'/img');for(const s of used)fs.copyFileSync(s,path.join(out,s));fs.copyFileSync('og.jpg',out+'/og.jpg');fs.copyFileSync('photos.json',out+'/photos.json');fs.copyFileSync('fare.json',out+'/fare.json');fs.copyFileSync('schedule.json',out+'/schedule.json');
 // 表示中以外のページは共通ファイルから足す（移動してもメニューや日付の選択が消えない）
 w('pages.js',`{const S=${JSON.stringify(parts).replace(/</g,'\\u003c')};const n=document.currentScript;for(const k in S)if(!document.querySelector('section[data-p='+k+']'))n.insertAdjacentHTML('beforebegin',S[k])}`);
 const page=(k,o={})=>{
@@ -116,6 +116,6 @@ const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
 const imgs=k=>k==='works'?P.works:k.startsWith('gallery-')?P.works.filter(x=>x.c===k.slice(8)):[];
 w('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${Object.keys(PG).map(k=>`<url><loc>${url(U(k))}</loc><lastmod>${day}</lastmod>${imgs(k).map(i=>`<image:image><image:loc>${url('/'+i.src)}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
-w('llms.txt',`# ${N}（_Koo_photo_）\n\n> ${PG.works.d}\n\n## 料金\n${cats.map(c=>`### ${c.n}\n${items.filter(i=>i.c===c.id).map(i=>`- ${i.n}：${yen(i.p)}〜${i.tax?`（${i.tax}）`:''} ${i.d}`).join('\n')}${c.note?`\n- ${c.note}`:''}`).join('\n\n')}\n\n## ページ\n${Object.keys(PG).map(k=>`- [${PG[k].n||'TOP'}](${url(U(k))}): ${PG[k].d}`).join('\n')}\n\n## 連絡先\n- Instagram・X：@_koo_photo_\n- メール：koo.photo.0116@gmail.com\n`);
+w('llms.txt',`# ${N}（_Koo_photo_）\n\n> ${PG.works.d}\n\n## 料金\n${cats.map(c=>`### ${c.n}\n${items.filter(i=>i.c===c.id).map(i=>`- ${i.n}：${yen(i.p)}〜${i.tax?`（${i.tax}）`:''} ${i.d}`).join('\n')}${c.note?`\n- ${c.note}`:''}`).join('\n\n')}\n\n## 交通費\n電車での往復分。1,000円以下は1,000円、それ以上は500円単位で切り上げ。料金のページで会場の最寄駅を入れると目安がわかります。\n\n## ページ\n${Object.keys(PG).map(k=>`- [${PG[k].n||'TOP'}](${url(U(k))}): ${PG[k].d}`).join('\n')}\n\n## 連絡先\n- Instagram・X：@_koo_photo_\n- メール：koo.photo.0116@gmail.com\n`);
 w('.nojekyll','');if(C.cname!==false)w('CNAME',new URL(BASE).hostname+'\n');
 console.log(`${Object.keys(PG).length}ページを書き出しました → ${out}/ （${BASE}、GA4: ${C.ga4||'未設定'}）`);

@@ -134,6 +134,12 @@ dialog svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;s
 .qty output{min-width:2.4em;text-align:center;font-size:15px}
 .o{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:6px}
 .o label{display:flex;gap:12px;align-items:center;min-height:46px;cursor:pointer}
+.st{position:relative;margin:8px 0}
+.st input{width:100%;min-height:52px;padding:11px 13px;border:1px solid #8a8a8a;border-radius:0;background:#fff;font:500 16px/1.7 var(--body)}
+#staList{position:absolute;z-index:5;left:0;right:0;top:100%;background:#fff;border:1px solid var(--ink);border-top:0}
+#staList button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;align-items:center;padding:6px 13px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left;font:500 16px/1.5 var(--body)}
+#staList button:hover,#staList button.on{background:var(--soft)}
+#staMsg{font-weight:700}#staMsg:empty{display:none}
 .sum{margin-top:32px;background:var(--soft);padding:22px clamp(16px,3vw,28px);display:flex;flex-wrap:wrap;align-items:baseline;gap:0 18px}
 .sum output{font:700 34px/1.4 var(--body)}
 .sum p{flex:1 1 100%}
@@ -194,6 +200,11 @@ form [aria-invalid=true]{border:2px solid #c02616}
       <label data-for="live"><input type="checkbox" id="oMovie">ライブ映像も希望</label>
       <label data-for="live"><input type="checkbox" id="oFast">即納を希望（前日までに）</label>
      </div>
+    </div>
+    <div class="grp" id="stBox"><b><label for="sta">会場の最寄駅</label></b>
+     <div class="st"><input id="sta" type="text" placeholder="例：下北沢" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="staList" aria-autocomplete="list" enterkeyhint="done"><div id="staList" role="listbox" aria-label="駅の候補" hidden></div></div>
+     <p id="staMsg" role="status"></p>
+     <p class="small">電車での往復の目安です。1,000円以下は1,000円、それ以上は500円単位で切り上げます。</p>
     </div>
     <div class="sum" aria-live="polite"><b>概算</b><output id="total"></output><p id="tNames"></p><p class="small" id="extra"></p><a class="btn" id="toContact" href="/contact/">この内容で相談する</a><button class="ab" type="button" id="clr">選択を消す</button></div>
    </div>
@@ -368,12 +379,43 @@ const opts={oNight:'深夜帯の撮影',oLong:'撮影時間の延長',oMovie:'�
 let q={}, day='';
 $('menu').innerHTML=items.map(i=>`<div class="m${i.unit?' many':''}" data-c="${i.c}"><label><input type="checkbox" id="c-${i.id}" data-id="${i.id}"><span><span class="nm">${i.n}</span><small>${i.d}</small></span><span class="yen">${yen(i.p)}〜${i.tax?`<small>${i.tax}</small>`:''}</span></label>${i.unit?`<div class="qty" id="n-${i.id}" hidden><button type="button" data-id="${i.id}" data-d="-1" aria-label="${i.n}を減らす">−</button><output id="q-${i.id}"></output><button type="button" data-id="${i.id}" data-d="1" aria-label="${i.n}を増やす">＋</button></div>`:''}</div>`).join('');
 $('ptabs').innerHTML=cats.map(c=>`<a href="${PATHS['price-'+c.id]}">${c.n}</a>`).join('');
-$('clr').onclick=()=>{q={};for(const id in opts)$(id).checked=false;draw()};
+$('clr').onclick=()=>{q={};setSta('');for(const id in opts)$(id).checked=false;draw()};
+/* ---- 交通費：駅ごとの金額は fare.json（往復の目安。1,000円以下は1,000円、それ以上は500円単位で切り上げ） ---- */
+let sta='', fare=null, stas=null, cand=[], pick=-1;          /* fare: 金額 / null=自動で出せない駅 */
+const norm=x=>x.normalize('NFKC').trim().replace(/\s/g,'').replace(/駅$/,'').replace(/[ヶヵ]/g,'ケ').replace(/四[ツッ]谷/,'四谷');
+const hira=x=>x.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const loadSta=()=>stas||(stas=fetch('fare.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>j.s.split('/').map(x=>{const [n,k,c]=x.split(',');return{n,k,p:c*500,m:norm(n),b:norm(n.replace(/\(.*/,''))}})).catch(()=>{stas=null;return null}));
+const same=(l,t)=>{const m=norm(t),a=l.filter(x=>x.m===m||x.b===m);return a.length===1?a[0]:null};
+function sugg(l,t){
+ const m=norm(t),h=hira(m);if(!m)return [];
+ const rank=x=>x.b===m||x.k===h?0:x.m.startsWith(m)?1:x.k.startsWith(h)?2:x.m.includes(m)?3:9;
+ return l.map(x=>[rank(x),x]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length).slice(0,6).map(x=>x[1]);
+}
+function setSta(t,x){cand=[];sta=t.trim().replace(/駅$/,'');fare=x?x.p:null;if($('sta').value!==t)$('sta').value=t;closeSta();draw()}
+function closeSta(){$('staList').hidden=true;$('sta').setAttribute('aria-expanded','false');pick=-1}
+function openSta(){
+ $('staList').innerHTML=cand.map((x,i)=>`<button type="button" role="option" tabindex="-1" data-i="${i}" class="${i===pick?'on':''}" aria-selected="${i===pick}"><span>${esc(x.n)}</span><span>${yen(x.p)}</span></button>`).join('');
+ $('staList').hidden=!cand.length;$('sta').setAttribute('aria-expanded',String(!!cand.length));
+}
+$('sta').onfocus=loadSta;
+$('sta').oninput=async()=>{
+ const l=await loadSta(), t=$('sta').value;sta=t.trim().replace(/駅$/,'');pick=-1;
+ const x=l&&same(l,t);fare=x?x.p:null;cand=l?sugg(l,t):[];openSta();draw();
+};
+$('sta').onkeydown=e=>{
+ if(e.isComposing)return;const o=!$('staList').hidden;
+ if(o&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();pick=(pick+(e.key==='ArrowDown'?1:-1)+cand.length)%cand.length;openSta()}
+ else if(e.key==='Enter'){e.preventDefault();if(o&&(pick>=0||fare===null))setSta(cand[Math.max(0,pick)].n,cand[Math.max(0,pick)]);else closeSta()}
+ else if(e.key==='Escape')closeSta();
+};
+$('staList').onmousedown=e=>e.preventDefault();
+$('staList').onclick=e=>{const b=e.target.closest('button');if(b){const x=cand[b.dataset.i];setSta(x.n,x)}};
+$('sta').onblur=()=>{const k=cand.filter(x=>x.k===hira(norm($('sta').value)));if(fare===null&&k.length===1)setSta(k[0].n,k[0]);else{closeSta();draw()}};
 function pricePage(){
  const c=cats.find(x=>x.id===sub);if(!c)return;
  $('pName').textContent=c.n;$('pNote').textContent=c.note;$('pNote').hidden=!c.note;
  document.querySelectorAll('#menu .m').forEach(x=>x.hidden=x.dataset.c!==sub);
- const o=[...document.querySelectorAll('#optBox label')];o.forEach(x=>x.hidden=!x.dataset.for.split(' ').includes(sub));$('optBox').hidden=o.every(x=>x.hidden);
+ const o=[...document.querySelectorAll('#optBox label')];o.forEach(x=>x.hidden=!x.dataset.for.split(' ').includes(sub));$('optBox').hidden=o.every(x=>x.hidden);$('stBox').hidden=!items.some(i=>i.c===sub&&i.trip);
  pricePic();
 }
 $('menu').onchange=e=>{q[e.target.dataset.id]=e.target.checked?1:0;draw()};
@@ -454,14 +496,17 @@ $('addr').textContent=MAIL;
 function draw(){
  const on=items.filter(i=>q[i.id]), sum=on.reduce((a,i)=>a+i.p*q[i.id],0), ex=Object.keys(opts).filter(i=>$(i).checked);
  for(const i of items){const n=q[i.id]||0;$('c-'+i.id).checked=n>0;if(i.unit){$('n-'+i.id).hidden=!n;$('q-'+i.id).textContent=n+i.unit;$('n-'+i.id).firstChild.disabled=n<2}}
- const add=[on.some(i=>i.trip)&&'交通費',...ex.filter(i=>i!=='oFast').map(i=>opts[i])].filter(Boolean);
- const cost=on.length?yen(sum)+'〜':'', names=on.map(label).join('、'), date=day&&jp(day)+(sched[day]==='part'?' △時間帯によって可':'');
+ const trip=on.some(i=>i.trip), go2=trip&&fare?fare:0, stn=sta&&sta.replace(/(\(.*)?$/,'駅$1');
+ const add=[trip&&fare===null&&'交通費',...ex.filter(i=>i!=='oFast').map(i=>opts[i])].filter(Boolean);
+ const cost=on.length?yen(sum+go2)+'〜':'', inc=go2?`${on.some(i=>i.c==='edit')?'撮影・編集':'撮影'} ${yen(sum)}〜 ＋ 交通費 ${yen(go2)}`:'', names=on.map(label).join('、'), date=day&&jp(day)+(sched[day]==='part'?' △時間帯によって可':'');
  $('total').textContent=cost||'0円';$('tNames').textContent=names;$('tNames').hidden=!names;$('toContact').hidden=$('clr').hidden=!names;
- $('extra').textContent=on.length?(add.length?`別途：${add.join('、')}。`:'')+'正式な金額は内容をうかがってからお伝えします。':'上のメニューを選んでください。';
- $('sLink').textContent=names?'変える':'料金を見て選ぶ';$('rSum').hidden=!cost;$('sMenu').textContent=names||'未定';$('sSum').textContent=cost?cost+(add.length?`（別途：${add.join('、')}）`:''):'—';$('sDate').textContent=date||'未定';
+ $('staMsg').textContent=!sta?'':fare?`${stn}　交通費 ${yen(fare)}`:!$('staList').hidden?'':cand.length?'候補から駅を選んでください。':'この駅の交通費は、ご相談のときにお伝えします。';
+ $('rSta').hidden=!sta;$('sSta').textContent=stn;
+ $('extra').textContent=on.length?(inc?inc+'。':'')+(add.length?`別途：${add.join('、')}。`:'')+'正式な金額は内容をうかがってからお伝えします。':'上のメニューを選んでください。';
+ $('sLink').textContent=names?'変える':'料金を見て選ぶ';$('rSum').hidden=!cost;$('sMenu').textContent=names||'未定';$('sSum').textContent=cost?cost+(inc||add.length?`（${[inc,add.length&&`別途：${add.join('、')}`].filter(Boolean).join('、')}）`:''):'—';$('sDate').textContent=date||'未定';
  const v=Object.fromEntries(F.map(i=>[i,$(i).value.trim()])), L=['【撮影のご相談】'], p=(k,x)=>x&&L.push(`${k}：${x}`);
  p('お名前',v.fName);p('ご連絡先',v.fContact);p('バンド・アーティスト',v.fBand);
- p('希望日',day?jp(day):'未定');p('会場・時間',v.fPlace);p('メニュー',names);p('ご希望',ex.map(i=>opts[i]).join('、'));
+ p('希望日',day?jp(day):'未定');p('会場・時間',v.fPlace);p('最寄駅',stn);p('メニュー',names);p('ご希望',ex.map(i=>opts[i]).join('、'));
  p('サイトでの概算',cost&&$('sSum').textContent);
  if(v.fText)L.push('',v.fText);
  const text=L.join('\n'), e=encodeURIComponent, sub=`【撮影のご相談】${v.fBand||v.fName}`;

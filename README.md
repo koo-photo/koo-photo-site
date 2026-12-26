@@ -29,3 +29,9 @@ node static.js && git add -A && git commit -m "更新" && git push
 - `calendar.json` は前回カレンダーから作った印。このリポジトリは公開なので、予定名や予定のJSONは絶対にコミットしない
 
     node sync.js <予定のJSON（リポジトリの外に置く）> <アーティファクトの schedule.json> && node static.js
+
+## 交通費
+
+`fare.json` は駅ごとの往復交通費の目安（東京・神奈川・埼玉・千葉の約1,460駅）。書式は「駅名,よみ,500円の何倍か」を / でつないだもの。運賃改定のときは作り直す。
+
+駅名データ: [station_database](https://github.com/Seo-4d696b75/station_database) (Seo-4d696b75) [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) を加工。`fare.json` も同じライセンス。
