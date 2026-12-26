@@ -369,7 +369,7 @@ const DIGEST=11000;                              /* ダイジェスト作成。�
 const NIGHT=1.5;                                  /* 深夜帯の撮影の倍率（交通費と編集にはかからない） */
 const opts={oNight:'深夜帯の撮影（23:00〜5:00、×1.5）',oLong:'撮影時間の延長',oMovie:'ライブ映像も希望',oDig:'ダイジェスト作成',oFast:'即納を希望'};
 let q={}, day='';
-$('menu').innerHTML=items.map(i=>`<div class="m${i.unit?' many':''}" data-c="${i.c}"><label><input type="checkbox" id="c-${i.id}" data-id="${i.id}"><span><span class="nm">${i.n}</span><small>${i.d}</small></span><span class="yen">${yen(i.p)}〜${i.tax?`<small>${i.tax}</small>`:''}</span></label>${i.unit?`<div class="qty" id="n-${i.id}" hidden><button type="button" data-id="${i.id}" data-d="-1" aria-label="${i.n}を減らす">−</button><output id="q-${i.id}"></output><button type="button" data-id="${i.id}" data-d="1" aria-label="${i.n}を増やす">＋</button></div>`:''}</div>`).join('');
+$('menu').innerHTML=items.map(i=>`<div class="m${i.unit?' many':''}" data-c="${i.c}"><label><input type="${i.c==='live'?'radio" name="live':'checkbox'}" id="c-${i.id}" data-id="${i.id}"><span><span class="nm">${i.n}</span><small>${i.d}</small></span><span class="yen">${yen(i.p)}〜${i.tax?`<small>${i.tax}</small>`:''}</span></label>${i.unit?`<div class="qty" id="n-${i.id}" hidden><button type="button" data-id="${i.id}" data-d="-1" aria-label="${i.n}を減らす">−</button><output id="q-${i.id}"></output><button type="button" data-id="${i.id}" data-d="1" aria-label="${i.n}を増やす">＋</button></div>`:''}</div>`).join('');
 $('ptabs').innerHTML=cats.map(c=>`<a href="${PATHS['price-'+c.id]}">${c.n}</a>`).join('');
 $('clr').onclick=()=>{q={};setSta('');for(const id in opts)$(id).checked=false;$('fPic').checked=$('fMov').checked=false;draw()};
 /* ---- 交通費：駅ごとの金額は fare.json（往復の目安。1,000円以下は1,000円、それ以上は500円単位で切り上げ） ---- */
@@ -410,8 +410,9 @@ function pricePage(){
  const o=[...document.querySelectorAll('#optBox [data-for]')];o.forEach(x=>x.hidden=!x.dataset.for.split(' ').includes(sub));$('optBox').hidden=o.every(x=>x.hidden);$('stBox').hidden=!items.some(i=>i.c===sub&&i.trip);
  pricePic();
 }
-$('menu').onchange=e=>{q[e.target.dataset.id]=e.target.checked?1:0;draw()};
-$('menu').onclick=e=>{const b=e.target.closest('[data-d]');if(b){q[b.dataset.id]=Math.min(20,Math.max(1,q[b.dataset.id]+ +b.dataset.d));draw()}};
+/* ライブ撮影は1つだけ選べる。選んだものをもう一度押すと外れる */
+$('menu').onchange=e=>{const t=e.target;if(t.type==='radio')for(const i of items)if(i.c==='live')q[i.id]=0;q[t.dataset.id]=t.checked?1:0;draw()};
+$('menu').onclick=e=>{const t=e.target;if(t.type==='radio'&&q[t.dataset.id]){q[t.dataset.id]=0;draw();return}const b=e.target.closest('[data-d]');if(b){q[b.dataset.id]=Math.min(20,Math.max(1,q[b.dataset.id]+ +b.dataset.d));draw()}};
 for(const id in opts)$(id).onchange=()=>draw();
 $('fPic').onchange=$('fMov').onchange=()=>draw();
 const wish=i=>{const x=i==='oFast'?[$('fPic').checked&&'ライブ写真',$('fMov').checked&&'映像'].filter(Boolean).join('・'):'';return opts[i]+(x?`（${x}）`:'')};
