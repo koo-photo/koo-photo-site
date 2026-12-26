@@ -4,7 +4,7 @@
 
 ## 仕組み
 - `index.html`：HPの本体。料金は `items`、撮影の種類は `cats`、相談の宛先は `MAIL` にあります。
-- `photos.json`：写真の一覧。`c` は live / artist / portrait。
+- `photos.json`：写真の一覧。`c` は live / artist / portrait。`s:1` はホームのスライドに出す写真。
 - `schedule.json`：空き状況。`full`＝予約済み、`part`＝時間帯によって可。書いていない日はご相談可。
 - `config.json`：`url` 公開先、`ga4` アクセス解析の測定ID（空なら計測なし）、`gsc` Search Consoleの確認コード。
 - `static.js`：上の内容から `docs/` を書き出します。`docs/` は直接編集しません。

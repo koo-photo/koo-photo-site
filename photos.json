@@ -43,14 +43,16 @@
    "cap": "CARAMEL CANDiD おと @rg_did",
    "alt": "青いライトのステージで、マイクの前でギターを弾くボーカリスト",
    "r": 1.5056,
-   "c": "live"
+   "c": "live",
+   "s": 1
   },
   {
    "src": "img/renge.jpg",
    "cap": "花酔い レンゲ @renge_8741",
    "alt": "赤と青の照明の中で歌うギターボーカル",
    "r": 1.5056,
-   "c": "live"
+   "c": "live",
+   "s": 1
   },
   {
    "src": "img/chihiro.jpg",
@@ -64,7 +66,8 @@
    "cap": "CARAMEL CANDiD MOKO @moko_caracan_i",
    "alt": "ドラムを叩く人",
    "r": 1.5056,
-   "c": "live"
+   "c": "live",
+   "s": 1
   },
   {
    "src": "img/renge-blur.jpg",
@@ -92,14 +95,16 @@
    "cap": "佐藤 花子 @stxhnk",
    "alt": "シャボン玉をふくらませる横顔",
    "r": 1.5056,
-   "c": "portrait"
+   "c": "portrait",
+   "s": 1
   },
   {
    "src": "img/midnightsheep.jpg",
    "cap": "ミッドナイトシープ @sheep__band",
    "alt": "夕暮れの川に立つ3人組バンド",
    "r": 1.5056,
-   "c": "artist"
+   "c": "artist",
+   "s": 1
   },
   {
    "src": "img/sheepman.jpg",

@@ -51,7 +51,7 @@ const fill=(s,id,html)=>{const re=new RegExp(`(<(\\w+)[^>]*id="${id}"[^>]*>)(</\
 const setImg=(s,id,p)=>swap(s,`<img id="${id}" alt="">`,`<img id="${id}" src="${p.src}" alt="${esc(p.alt||p.cap)}" style="aspect-ratio:${r(p)}">`);
 const parts={};
 H=H.replace(/<section[^>]*data-p="(\w+)"[\s\S]*?<\/section>/g,(m,p)=>{parts[p]=m;return `<!--S:${p}-->`});
-parts.works=setImg(fill(parts.works,'gal',wall(P.works)),'meImg',P.me);
+parts.works=setImg(fill(fill(parts.works,'gal',wall(P.works)),'slides',P.works.filter(w=>w.s).map(w=>`<button type="button" aria-label="${esc(w.cap||'写真')}を拡大">${img(w,0)}</button>`).join('')),'meImg',P.me);
 parts.works=fill(parts.works,'meCap',P.me.cap?'photo by '+esc(P.me.cap):'');
 const tabs=cats.map(c=>`<a href="${U('price-'+c.id)}">${c.n}</a>`).join('');
 const body=(k)=>{
@@ -73,7 +73,7 @@ const ld=k=>{const [p,b]=k.split('-'),g=[];
  g.push(person,service);
  if(p==='gallery')g.push({'@type':'ImageGallery',name:PG[k].n,url:url(U(k)),image:P.works.filter(w=>w.c===b).map(photo)});
  if(p==='price')g.push(offers(b));
- if(k!=='works')g.push({'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'TOP',item:BASE+'/'},{'@type':'ListItem',position:2,name:PG[k].n,item:url(U(k))}]});
+ if(k!=='works')g.push({'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'ホーム',item:BASE+'/'},{'@type':'ListItem',position:2,name:PG[k].n,item:url(U(k))}]});
  return JSON.stringify({'@context':'https://schema.org','@graph':g}).replace(/</g,'\\u003c')};
 
 // ---- アクセス解析（config.json の ga4 に測定IDを入れると有効になる） ----
@@ -118,6 +118,6 @@ const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
 const imgs=k=>k==='works'?P.works:k.startsWith('gallery-')?P.works.filter(x=>x.c===k.slice(8)):[];
 w('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${Object.keys(PG).map(k=>`<url><loc>${url(U(k))}</loc><lastmod>${day}</lastmod>${imgs(k).map(i=>`<image:image><image:loc>${url('/'+i.src)}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
-w('llms.txt',`# ${N}（_Koo_photo_）\n\n> ${PG.works.d}\n\n## 料金\n${cats.map(c=>`### ${c.n}\n${items.filter(i=>i.c===c.id).map(i=>`- ${i.n}：${yen(i.p)}〜${i.tax?`（${i.tax}）`:''} ${i.d}`).join('\n')}${c.note?`\n- ${c.note}`:''}`).join('\n\n')}\n\n## オプション\n- ライブ映像：30・45・60分以内は追加料金なし\n- ダイジェスト作成：＋11,000円\n- 深夜帯（23:00〜5:00）の撮影：交通費を除いた料金が×1.5\n\n## 交通費\n電車での往復分。1,000円以下は1,000円、それ以上は500円単位で切り上げ。料金のページで会場の最寄駅を入れると目安がわかります。\n\n## ページ\n${Object.keys(PG).map(k=>`- [${PG[k].n||'TOP'}](${url(U(k))}): ${PG[k].d}`).join('\n')}\n\n## 連絡先\n- Instagram・X：@_koo_photo_\n- メール：koo.photo.0116@gmail.com\n`);
+w('llms.txt',`# ${N}（_Koo_photo_）\n\n> ${PG.works.d}\n\n## 料金\n${cats.map(c=>`### ${c.n}\n${items.filter(i=>i.c===c.id).map(i=>`- ${i.n}：${yen(i.p)}〜${i.tax?`（${i.tax}）`:''} ${i.d}`).join('\n')}${c.note?`\n- ${c.note}`:''}`).join('\n\n')}\n\n## オプション\n- ライブ映像：30・45・60分以内は追加料金なし\n- ダイジェスト作成：＋11,000円\n- 深夜帯（23:00〜5:00）の撮影：交通費を除いた料金が×1.5\n\n## 交通費\n電車での往復分。1,000円以下は1,000円、それ以上は500円単位で切り上げ。料金のページで会場の最寄駅を入れると目安がわかります。\n\n## ページ\n${Object.keys(PG).map(k=>`- [${PG[k].n||'ホーム'}](${url(U(k))}): ${PG[k].d}`).join('\n')}\n\n## 連絡先\n- Instagram・X：@_koo_photo_\n- メール：koo.photo.0116@gmail.com\n`);
 w('.nojekyll','');if(C.cname!==false)w('CNAME',new URL(BASE).hostname+'\n');
 console.log(`${Object.keys(PG).length}ページを書き出しました → ${out}/ （${BASE}、GA4: ${C.ga4||'未設定'}）`);
