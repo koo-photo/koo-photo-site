@@ -266,7 +266,7 @@ footer{border-top:1px solid var(--line);padding:22px var(--g) 30px;display:flex;
 footer a{padding:10px 0}
 </style>
 
-<script src="/pages.js?v=ce17de52"></script>
+<script src="/pages.js?v=f3db0282"></script>
 <footer><a href="https://www.instagram.com/_koo_photo_">Instagram</a><a href="https://x.com/_koo_photo_">X</a></footer>
 
 <script>
@@ -578,6 +578,7 @@ function draw(){
  const T=lt();$('menu').dataset.lt=$('optBox').dataset.lt=T;
  if(T!=='both')$('oMain').checked=$('fPic').checked=$('fMov').checked=false;if(T==='photo')$('oDig').checked=false;
  for(const i of items)if(i.c==='live')$('c-'+i.id).closest('.m').querySelector('.nm').nextElementSibling.textContent=T==='both'?'枚数は割合により変動':i.d;
+ $('fastT').textContent=opts.oFast.n=T==='movie'?'ライブ映像の即納を希望':'即納を希望';
  $('digP').textContent=`（＋${yen(q.liveall?DIGEST_ALL:DIGEST)}${items.some(i=>i.c==='live'&&q[i.id])?'':'〜'}）`;
  $('c-liveall').closest('.m').querySelector('.yen').firstChild.data=yen(pr(items.find(i=>i.id==='liveall')))+'〜';
  const on=items.filter(i=>q[i.id]), isN=i=>i.trip&&!!$('oNight-'+i.c)?.checked, night=on.some(isN), sum=on.reduce((a,i)=>a+Math.round(pr(i)*q[i.id]*(isN(i)?NIGHT:1)),0), ex=Object.keys(opts).filter(i=>$(i).checked);
