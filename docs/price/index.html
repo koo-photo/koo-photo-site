@@ -219,7 +219,7 @@ form [aria-invalid=true]{border:2px solid #c02616}
    <figure><div id="pPic"><img id="pImg" src="img/renge.jpg" alt="赤と青の照明の中で歌うギターボーカル" style="aspect-ratio:1.5056"><figcaption class="small" id="pCap">花酔い レンゲ @renge_8741</figcaption></div><div class="vids" id="vids" hidden></div></figure>
    <div>
     <h3 id="pName">ライブ撮影</h3>
-    <div class="lt" id="lt" role="radiogroup" aria-labelledby="ltT"><b id="ltT">何を撮影しますか？</b><div><label><input type="radio" name="lt" id="ltPhoto" value="photo" checked>写真</label><label><input type="radio" name="lt" id="ltMovie" value="movie">映像</label><label><input type="radio" name="lt" id="ltBoth" value="both">写真と映像</label></div></div>
+    <div class="lt" id="lt" role="radiogroup" aria-labelledby="ltT"><b id="ltT">何を撮影しますか？</b><div><label><input type="radio" name="lt" id="ltPhoto" value="photo" checked>写真</label><label><input type="radio" name="lt" id="ltMovie" value="movie">映像のみ</label><label><input type="radio" name="lt" id="ltBoth" value="both">写真と映像</label></div></div>
     <div id="menu"><div class="m"><label><span></span><span><span class="nm">30分以内</span><small>50枚以上納品</small></span><span class="yen">8,800円〜<small>税込</small></span></label></div><div class="m"><label><span></span><span><span class="nm">45分以内</span><small>50枚以上納品</small></span><span class="yen">11,000円〜<small>税込</small></span></label></div><div class="m"><label><span></span><span><span class="nm">60分以内</span><small>75枚以上納品</small></span><span class="yen">16,500円〜<small>税込</small></span></label></div><div class="m"><label><span></span><span><span class="nm">イベント通し・ワンマン</span><small>100枚以上納品</small></span><span class="yen">22,000円〜<small>税込</small></span></label></div></div>
     <p class="small rule" id="pNote">交通費別。深夜帯（23:00〜5:00）の撮影は、交通費を除いた料金が×1.5になります。時間や場所により料金が変わります。</p>
     <div class="grp" id="optBox"><b>あてはまるものがあれば</b>
@@ -276,7 +276,7 @@ footer{border-top:1px solid var(--line);padding:22px var(--g) 30px;display:flex;
 footer a{padding:10px 0}
 </style>
 
-<script src="/pages.js?v=596a849b"></script>
+<script src="/pages.js?v=38636c2b"></script>
 <footer><a href="https://www.instagram.com/_koo_photo_">Instagram</a><a href="https://x.com/_koo_photo_">X</a></footer>
 
 <script>
@@ -453,7 +453,7 @@ const items=[
  {c:'movie',id:'mv',n:'MV撮影',d:'納期2週間〜',p:55000,tax:'税込',trip:1,unit:'本'},
 ];
 for(let i=items.length;i--;)if(hid.includes(items[i].c))items.splice(i,1);
-const VIDEO=11000;                               /* イベント通し・ワンマンで「映像」か「映像中心」を選んだときだけの追加。深夜帯は×1.5の対象 */
+const VIDEO=11000;                               /* イベント通し・ワンマンで「映像のみ」か「映像中心」を選んだときだけの追加。深夜帯は×1.5の対象 */
 const DIGEST=11000;                              /* ダイジェスト作成。深夜帯でも同じ金額 */
 const NIGHT=1.5;                                  /* 深夜帯の撮影の倍率（交通費と編集にはかからない） */
 /* 「あてはまるものがあれば」の項目。撮影の種類（c）ごとに別々に選ぶ */
@@ -508,8 +508,8 @@ $('menu').onclick=e=>{const t=e.target;if(t.type==='radio'&&q[t.dataset.id]){q[t
 for(const id in opts)$(id).onchange=()=>draw();
 $('fPic').onchange=$('fMov').onchange=$('ltPhoto').onchange=$('ltMovie').onchange=$('ltBoth').onchange=$('extT-portrait').onchange=$('extT-artist').onchange=()=>draw();
 const kinds=l=>[...new Set(l.map(i=>cats.find(c=>c.id===i.c).n))].join('・');
-/* ライブ撮影：写真・映像・写真と映像 */
-const LT={photo:'写真',movie:'映像',both:'写真と映像'}, lt=()=>$('ltBoth').checked?'both':$('ltMovie').checked?'movie':'photo';
+/* ライブ撮影：写真・映像のみ・写真と映像 */
+const LT={photo:'写真',movie:'映像のみ',both:'写真と映像'}, lt=()=>$('ltBoth').checked?'both':$('ltMovie').checked?'movie':'photo';
 const pr=i=>i.p+(i.id==='liveall'&&(lt()==='movie'||lt()==='both'&&$('oMain').checked)?VIDEO:0);
 const wish=i=>{const x=i.startsWith('oLong-')?'＋'+$('extT-'+opts[i].c).value:i==='oFast'?[$('fPic').checked&&'ライブ写真',$('fMov').checked&&'映像'].filter(Boolean).join('・'):'';return opts[i].n+(x?`（${x}）`:'')};
 const label=i=>(i.c==='movie'?'':cats.find(c=>c.id===i.c).n+(i.c==='live'?`（${LT[lt()]}）`:'')+' ')+i.n+(q[i.id]>1?` × ${q[i.id]}${i.unit}`:'');
