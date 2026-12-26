@@ -221,7 +221,7 @@ form [aria-invalid=true]{border:2px solid #c02616}
     <h3 id="pName">プロフィール・ポートレート撮影</h3>
     <div class="lt" id="lt" role="radiogroup" aria-labelledby="ltT" hidden><b id="ltT">何を撮影しますか？</b><div><label><input type="radio" name="lt" id="ltPhoto" value="photo" checked>写真のみ</label><label><input type="radio" name="lt" id="ltMovie" value="movie">映像のみ</label><label><input type="radio" name="lt" id="ltBoth" value="both">写真と映像</label></div></div>
     <div id="menu"><div class="m"><label><span></span><span><span class="nm">40カット</span><small>撮影時間1時間、納期1週間程度</small></span><span class="yen">10,000円〜<small>税込</small></span></label></div><div class="m"><label><span></span><span><span class="nm">80カット</span><small>撮影時間2時間、納期1週間程度</small></span><span class="yen">20,000円〜<small>税込</small></span></label></div></div>
-    <p class="small rule" id="pNote">交通費別。</p>
+    <p class="small rule" id="pNote">交通費別。撮影許可はご依頼者様にお願いをしております。</p>
     <div class="grp" id="optBox"><b>あてはまるものがあれば</b>
      <div class="o">
       <label data-for="live"><input type="checkbox" id="oNight-live"><span>深夜帯の撮影（×1.5）<small>23:00〜5:00</small></span></label>
@@ -287,7 +287,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* 撮影の種類（料金のページ分け）。hide:1 を付けると一時的に非表示、消すと元に戻る */
 const cats=[
  {id:'live',n:'ライブ撮影',note:'交通費別。深夜帯（23:00〜5:00）の撮影は、交通費を除いた料金が×1.5になります。時間や場所により料金が変わります。'},
- {id:'portrait',n:'プロフィール・ポートレート撮影',note:'交通費別。'},
+ {id:'portrait',n:'プロフィール・ポートレート撮影',note:'交通費別。撮影許可はご依頼者様にお願いをしております。'},
  {id:'artist',n:'アーティスト写真/ジャケット写真',note:'交通費別。時間により料金が変わります。深夜帯（23:00〜5:00）の撮影は、交通費を除いた料金が×1.5になります。'},
  {id:'movie',n:'動画撮影・編集',note:'交通費別。深夜帯（23:00〜5:00）の撮影は、交通費を除いた料金が×1.5になります。'},
 ];
