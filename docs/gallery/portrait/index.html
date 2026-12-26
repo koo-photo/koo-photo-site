@@ -165,7 +165,7 @@ dialog svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;s
 #staList button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;align-items:center;padding:6px 13px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left;font:500 16px/1.5 var(--body)}
 #staList button:hover,#staList button.on{background:var(--soft)}
 #staMsg{font-weight:700}#staMsg:empty{display:none}
-.o{align-items:start;row-gap:6px!important}.o small{display:block;font:500 14px/1.5 var(--body);color:var(--sub)}#fastSub{padding-left:34px}#fastSub[hidden]{display:none}#extBox{padding:4px 0 6px 34px}#extBox[hidden]{display:none}#extBox label{display:block;min-height:0;padding:0;margin-bottom:4px;font:500 14px/1.6 var(--body);color:var(--sub)}#extBox select{width:min(100%,240px);min-height:48px;padding:8px 12px;border:1px solid #8a8a8a;border-radius:0;background:#fff;color:var(--ink);font:500 16px/1.6 var(--body)}
+.o{align-items:start;row-gap:6px!important}.o small{display:block;font:500 14px/1.5 var(--body);color:var(--sub)}.osub{padding-left:34px}.osub[hidden]{display:none}#extBox{padding:4px 0 6px 34px}#extBox[hidden]{display:none}#extBox label{display:block;min-height:0;padding:0;margin-bottom:4px;font:500 14px/1.6 var(--body);color:var(--sub)}#extBox select{width:min(100%,240px);min-height:48px;padding:8px 12px;border:1px solid #8a8a8a;border-radius:0;background:#fff;color:var(--ink);font:500 16px/1.6 var(--body)}
 .sum{margin-top:32px;background:var(--soft);padding:22px clamp(16px,3vw,28px);display:flex;flex-wrap:wrap;align-items:baseline;gap:0 18px}
 .sum output{font:700 34px/1.4 var(--body)}
 .sum p{flex:1 1 100%}
@@ -244,7 +244,7 @@ footer{border-top:1px solid var(--line);padding:22px var(--g) 30px;display:flex;
 footer a{padding:10px 0}
 </style>
 
-<script src="/pages.js?v=e6bb5870"></script>
+<script src="/pages.js?v=bb60dcbf"></script>
 <footer><a href="https://www.instagram.com/_koo_photo_">Instagram</a><a href="https://x.com/_koo_photo_">X</a></footer>
 
 <script>
@@ -415,23 +415,23 @@ const items=[
  {c:'live',id:'live45',n:'45分以内',d:'50枚以上納品',p:11000,tax:'税込',trip:1},
  {c:'live',id:'live60',n:'60分以内',d:'75枚以上納品',p:16500,tax:'税込',trip:1},
  {c:'live',id:'liveall',n:'イベント通し・ワンマン',d:'100枚以上納品',p:22000,tax:'税込',trip:1},
- {c:'live',id:'livemov',n:'イベント通し・ワンマン（映像中心）',d:'映像のみ、または映像の割合が多めの撮影',p:33000,tax:'税込',trip:1},
  {c:'portrait',id:'port',n:'40カット',d:'撮影時間1時間、納期1週間程度',p:10000,tax:'税込',trip:1},
  {c:'artist',id:'artist',n:'1〜1.5時間',d:'30枚以上納品、納期1週間程度',p:22000,tax:'税込',trip:1},
  {c:'movie',id:'short',n:'SNS縦動画（ショート動画）の撮影',d:'納期1週間〜',p:33000,tax:'税込',trip:1,unit:'本'},
  {c:'movie',id:'mv',n:'MV撮影',d:'納期2週間〜',p:55000,tax:'税込',trip:1,unit:'本'},
 ];
 for(let i=items.length;i--;)if(hid.includes(items[i].c))items.splice(i,1);
+const VIDEO=11000;                               /* ライブで「映像中心」「映像のみ」を選んだときの追加。深夜帯は×1.5の対象 */
 const DIGEST=11000;                              /* ダイジェスト作成。深夜帯でも同じ金額 */
 const NIGHT=1.5;                                  /* 深夜帯の撮影の倍率（交通費と編集にはかからない） */
 /* 「あてはまるものがあれば」の項目。撮影の種類（c）ごとに別々に選ぶ */
 const T1='深夜帯の撮影（23:00〜5:00、×1.5）', T2='撮影時間の延長';
-const opts={'oNight-live':{c:'live',n:T1},'oLong-live':{c:'live',n:T2},oMovie:{c:'live',n:'ライブ映像も希望'},oDig:{c:'live',n:'ダイジェスト作成'},oFast:{c:'live',n:'即納を希望'},
+const opts={'oNight-live':{c:'live',n:T1},oMovie:{c:'live',n:'ライブ映像も希望'},oDig:{c:'live',n:'ダイジェスト作成'},oFast:{c:'live',n:'即納を希望'},
  'oLong-portrait':{c:'portrait',n:T2},'oNight-artist':{c:'artist',n:T1},'oLong-artist':{c:'artist',n:T2},'oNight-movie':{c:'movie',n:T1}};
 let q={}, day='';
 $('menu').innerHTML=items.map(i=>`<div class="m${i.unit?' many':''}" data-c="${i.c}"><label><input type="${i.c==='live'?'radio" name="live':'checkbox'}" id="c-${i.id}" data-id="${i.id}"><span><span class="nm">${i.n}</span><small>${i.d}</small></span><span class="yen">${yen(i.p)}〜${i.tax?`<small>${i.tax}</small>`:''}</span></label>${i.unit?`<div class="qty" id="n-${i.id}" hidden><button type="button" data-id="${i.id}" data-d="-1" aria-label="${i.n}を減らす">−</button><output id="q-${i.id}"></output><button type="button" data-id="${i.id}" data-d="1" aria-label="${i.n}を増やす">＋</button></div>`:''}</div>`).join('');
 $('ptabs').innerHTML=cats.map(c=>`<a href="${PATHS['price-'+c.id]}">${c.n}</a>`).join('');
-$('clr').onclick=()=>{q={};setSta('');for(const id in opts)$(id).checked=false;$('fPic').checked=$('fMov').checked=false;draw()};
+$('clr').onclick=()=>{q={};setSta('');for(const id in opts)$(id).checked=false;$('fPic').checked=$('fMov').checked=false;$('vMix').checked=true;draw()};
 /* ---- 交通費：駅ごとの金額は fare.json（往復の目安。1,000円以下は1,000円、それ以上は500円単位で切り上げ） ---- */
 let sta='', fare=null, stas=null, cand=[], pick=-1;          /* fare: 金額 / null=自動で出せない駅 */
 const norm=x=>x.normalize('NFKC').trim().replace(/\s/g,'').replace(/駅$/,'').replace(/[ヶヵ]/g,'ケ').replace(/四[ツッ]谷/,'四谷');
@@ -474,9 +474,10 @@ function pricePage(){
 $('menu').onchange=e=>{const t=e.target;if(t.type==='radio')for(const i of items)if(i.c==='live')q[i.id]=0;q[t.dataset.id]=t.checked?1:0;draw()};
 $('menu').onclick=e=>{const t=e.target;if(t.type==='radio'&&q[t.dataset.id]){q[t.dataset.id]=0;draw();return}const b=e.target.closest('[data-d]');if(b){q[b.dataset.id]=Math.min(20,Math.max(1,q[b.dataset.id]+ +b.dataset.d));draw()}};
 for(const id in opts)$(id).onchange=()=>draw();
-$('fPic').onchange=$('fMov').onchange=$('extT').onchange=()=>draw();
+$('fPic').onchange=$('fMov').onchange=$('vMix').onchange=$('vMain').onchange=$('vOnly').onchange=$('extT').onchange=()=>draw();
 const kinds=l=>[...new Set(l.map(i=>cats.find(c=>c.id===i.c).n))].join('・');
-const wish=i=>{const x=i==='oLong-portrait'?'＋'+$('extT').value:i==='oFast'?[$('fPic').checked&&'ライブ写真',$('fMov').checked&&'映像'].filter(Boolean).join('・'):'';return opts[i].n+(x?`（${x}）`:'')};
+const vkind=()=>$('vMain').checked?'映像中心':$('vOnly').checked?'映像のみ':'写真と映像';
+const wish=i=>{const x=i==='oMovie'?vkind():i==='oLong-portrait'?'＋'+$('extT').value:i==='oFast'?[$('fPic').checked&&'ライブ写真',$('fMov').checked&&'映像'].filter(Boolean).join('・'):'';return opts[i].n+(x?`（${x}）`:'')};
 const label=i=>(i.c==='movie'?'':cats.find(c=>c.id===i.c).n+' ')+i.n+(q[i.id]>1?` × ${q[i.id]}${i.unit}`:'');
 
 /* ---- 空き状況：schedule.json の印を読む（full=×, part=△, 印なし=○） ---- */
@@ -550,13 +551,14 @@ const MOB=/iPhone|iPad|iPod|Android/.test(navigator.userAgent), AND=/Android/.te
 let made=false;
 $('addr').textContent=MAIL;
 function draw(){
- const on=items.filter(i=>q[i.id]), isN=i=>i.trip&&!!$('oNight-'+i.c)?.checked, night=on.some(isN), sum=on.reduce((a,i)=>a+Math.round(i.p*q[i.id]*(isN(i)?NIGHT:1)),0), ex=Object.keys(opts).filter(i=>$(i).checked);
+ const on=items.filter(i=>q[i.id]), isN=i=>i.trip&&!!$('oNight-'+i.c)?.checked, night=on.some(isN), vid=$('oMovie').checked&&!$('vMix').checked&&on.some(i=>i.c==='live')?VIDEO:0, sum=vid*($('oNight-live').checked?NIGHT:1)+on.reduce((a,i)=>a+Math.round(i.p*q[i.id]*(isN(i)?NIGHT:1)),0), ex=Object.keys(opts).filter(i=>$(i).checked);
  for(const i of items){const n=q[i.id]||0;$('c-'+i.id).checked=n>0;if(i.unit){$('n-'+i.id).hidden=!n;$('q-'+i.id).textContent=n+i.unit;$('n-'+i.id).firstChild.disabled=n<2}}
  $('extBox').hidden=!$('oLong-portrait').checked;if(!$('oLong-portrait').checked)$('extT').selectedIndex=0;
+ $('movSub').hidden=!$('oMovie').checked;if(!$('oMovie').checked)$('vMix').checked=true;
  $('fastSub').hidden=!$('oFast').checked;if(!$('oFast').checked)$('fPic').checked=$('fMov').checked=false;
  const trip=on.some(i=>i.trip), go2=trip&&fare?fare:0, dig=$('oDig').checked&&on.some(i=>i.c==='live')?DIGEST:0, stn=sta&&sta.replace(/(\(.*)?$/,'駅$1');
- const add=[trip&&fare===null&&'交通費',...new Set(ex.filter(i=>i.startsWith('oLong')&&on.some(x=>x.c===opts[i].c)||i==='oMovie'&&q.liveall).map(i=>i==='oMovie'?'ライブ映像':wish(i)))].filter(Boolean);
- const cost=on.length?yen(sum+go2+dig)+'〜':'', inc=go2||night||dig?`${on.some(i=>i.c==='edit')?'撮影・編集':'撮影'} ${yen(sum)}〜${night?on.every(i=>!i.trip||isN(i))?'（深夜帯の撮影 ×1.5）':`（${kinds(on.filter(isN))}は深夜帯 ×1.5）`:''}${dig?` ＋ ダイジェスト作成 ${yen(dig)}`:''}${go2?` ＋ 交通費 ${yen(go2)}`:''}`:'', names=on.map(label).join('、'), date=day&&jp(day)+(sched[day]==='part'?' △時間帯によって可':'');
+ const add=[trip&&fare===null&&'交通費',...new Set(ex.filter(i=>i.startsWith('oLong')&&on.some(x=>x.c===opts[i].c)||i==='oMovie'&&q.liveall&&!vid).map(i=>i==='oMovie'?'ライブ映像':wish(i)))].filter(Boolean);
+ const cost=on.length?yen(sum+go2+dig)+'〜':'', inc=go2||night||dig||vid?`${on.some(i=>i.c==='edit')?'撮影・編集':'撮影'} ${yen(sum)}〜${vid||night?`（${[vid&&`${vkind()} ＋${yen(vid)}`,night&&(on.every(i=>!i.trip||isN(i))?'深夜帯の撮影 ×1.5':`${kinds(on.filter(isN))}は深夜帯 ×1.5`)].filter(Boolean).join('、')}）`:''}${dig?` ＋ ダイジェスト作成 ${yen(dig)}`:''}${go2?` ＋ 交通費 ${yen(go2)}`:''}`:'', names=on.map(label).join('、'), date=day&&jp(day)+(sched[day]==='part'?' △時間帯によって可':'');
  $('total').textContent=cost||'0円';$('tNames').textContent=names;$('tNames').hidden=!names;$('toContact').hidden=$('clr').hidden=!names;
  $('staMsg').textContent=!sta?'':fare?`${stn}　交通費 ${yen(fare)}`:!$('staList').hidden?'':cand.length?'候補から駅を選んでください。':'この駅の交通費は、ご相談のときにお伝えします。';
  $('rSta').hidden=!sta;$('sSta').textContent=stn;
