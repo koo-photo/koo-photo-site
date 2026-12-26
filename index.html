@@ -371,14 +371,15 @@ footer a{padding:10px 0}
 const $=i=>document.getElementById(i), yen=n=>n.toLocaleString('ja-JP')+'円';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
-/* 撮影の種類（料金のページ分け） */
+/* 撮影の種類（料金のページ分け）。hide:1 を付けると一時的に非表示、消すと元に戻る */
 const cats=[
  {id:'live',n:'ライブ撮影',note:'交通費別。深夜帯（23:00〜5:00）の撮影は、交通費を除いた料金が×1.5になります。時間や場所により料金が変わります。'},
  {id:'portrait',n:'プロフィール・ポートレート撮影',note:''},
  {id:'artist',n:'アーティスト写真/ジャケット写真',note:'交通費別。時間により料金が変わります。深夜帯（23:00〜5:00）の撮影は、交通費を除いた料金が×1.5になります。'},
  {id:'movie',n:'動画撮影・編集',note:'交通費別。深夜帯（23:00〜5:00）の撮影は、交通費を除いた料金が×1.5になります。'},
- {id:'edit',n:'YouTube動画の編集',note:'素材量や尺により料金が変わります。素材とトンマナをお送りください。'}
+ {id:'edit',hide:1,n:'YouTube動画の編集',note:'素材量や尺により料金が変わります。素材とトンマナをお送りください。'}
 ];
+const hid=cats.filter(c=>c.hide).map(c=>c.id);for(const h of hid){cats.splice(cats.findIndex(c=>c.id===h),1);delete VIEWS['price-'+h]}
 /* ---- 写真：一覧は photos.json。サイト下の「写真の編集」から変えられる ---- */
 let P=null, P0=null, works=[], busy=false, target=null;
 const urls={}, blobs={};                       /* 保存前に選んだ写真 */
@@ -523,6 +524,7 @@ const items=[
  {c:'movie',id:'mv',n:'MV撮影',d:'納期2週間〜',p:44000,trip:1,unit:'本'},
  {c:'edit',id:'edit',n:'1分尺',d:'カット、テロップ、SE、BGMなど。納期3〜7日。Premiere Pro使用',p:5000,unit:'本'}
 ];
+for(let i=items.length;i--;)if(hid.includes(items[i].c))items.splice(i,1);
 const DIGEST=11000;                              /* ダイジェスト作成。深夜帯でも同じ金額 */
 const NIGHT=1.5;                                  /* 深夜帯の撮影の倍率（交通費と編集にはかからない） */
 /* 「あてはまるものがあれば」の項目。撮影の種類（c）ごとに別々に選ぶ */

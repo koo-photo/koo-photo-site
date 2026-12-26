@@ -6,7 +6,8 @@ let H=fs.readFileSync('index.html','utf8');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'), yen=n=>n.toLocaleString('ja-JP')+'円';
 const swap=(s,a,b)=>{if(!s.includes(a))throw Error('見つからない: '+a.slice(0,60));return s.split(a).join(b)};
 const lit=n=>{const i=H.indexOf(`const ${n}=[`),j=H.indexOf('\n];',i);if(i<0||j<0)throw Error(n);return Function('return '+H.slice(i+`const ${n}=`.length,j+2))()};
-const cats=lit('cats'),items=lit('items'),KIND={live:'ライブ',artist:'アーティスト写真/ジャケット写真',portrait:'ポートレート'};
+const cats0=lit('cats'),cats=cats0.filter(c=>!c.hide),items=lit('items').filter(i=>cats.some(c=>c.id===i.c)),KIND={live:'ライブ',artist:'アーティスト写真/ジャケット写真',portrait:'ポートレート'};
+for(const c of cats0)if(c.hide)H=H.split('\n').filter(l=>!l.startsWith(` {id:'${c.id}',`)&&!l.startsWith(` {c:'${c.id}',`)).join('\n');   // 非表示の種類は公開ページに残さない
 for(const w of P.works)if(!KIND[w.c])throw Error('写真の種類が違います: '+w.src);
 
 // ---- ページ一覧（キーは index.html の #名前） ----
@@ -25,6 +26,7 @@ const PG={
  delivery:{u:'/info/',n:'ご案内',t:`ご依頼の流れ・納期・キャンセル料 | ${N}`,d:'撮影のご依頼の流れ、ライブ写真・映像の納期、納品方法、キャンセル料、写真の使用、データの保存期間について。'},
  contact:{u:'/contact/',n:'ご相談・お問い合わせ',t:`ご相談・お問い合わせ・空き状況 | ${N}`,d:'撮影のご相談・お問い合わせ。空き状況カレンダーから希望日を選び、メールかInstagram・XのDMで送れます。'}
 };
+for(const c of cats0)if(c.hide)delete PG['price-'+c.id];
 for(const c of cats){const lo=items.filter(i=>i.c===c.id);for(const m of (PG['price-'+c.id].d.match(/[\d,]+円/g)||[]))if(!lo.some(i=>yen(i.p)===m))throw Error(`説明文の料金 ${m} が料金表と違います（${c.id}）`)}
 const url=u=>BASE+u, U=k=>PG[k].u;
 
