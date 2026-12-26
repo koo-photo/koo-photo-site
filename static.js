@@ -17,7 +17,7 @@ const PG={
  'gallery-live':{u:'/gallery/',n:'ギャラリー（ライブ）',t:`ライブ写真のギャラリー | ${N}`,d:'こうへいが撮影したバンドのライブ写真とライブ映像の作品一覧。'},
  'gallery-artist':{u:'/gallery/artist/',n:'ギャラリー（アーティスト写真/ジャケット写真）',t:`アーティスト写真（アー写）・ジャケット写真のギャラリー | ${N}`,d:'こうへいが撮影したバンドのアーティスト写真、ジャケット写真の作品一覧。'},
  'gallery-portrait':{u:'/gallery/portrait/',n:'ギャラリー（ポートレート）',t:`ポートレート写真のギャラリー | ${N}`,d:'こうへいが撮影したポートレート写真の作品一覧。'},
- 'price-live':{u:'/price/',n:'ライブ撮影の料金',t:`ライブ撮影の料金 ${from('live')}〜 | ${N}`,d:`バンドのライブ撮影は30分以内${from('live')}〜、45分以内11,000円〜、60分以内16,500円〜、イベント通し・ワンマン22,000円〜、ワンマンの映像中心33,000円〜（税込、交通費別）。写真は当日〜1日後に納品。東京・神奈川。`},
+ 'price-live':{u:'/price/',n:'ライブ撮影の料金',t:`ライブ撮影の料金 ${from('live')}〜 | ${N}`,d:`バンドのライブ撮影は30分以内${from('live')}〜、45分以内11,000円〜、60分以内16,500円〜、イベント通し・ワンマン22,000円〜、映像中心の場合33,000円〜（税込、交通費別）。写真は当日〜1日後に納品。東京・神奈川。`},
  'price-portrait':{u:'/price/portrait/',n:'プロフィール・ポートレート撮影の料金',t:`プロフィール・ポートレート撮影の料金 ${from('portrait')}〜 | ${N}`,d:`プロフィール写真・ポートレートの撮影は、撮影時間1時間、40カットで${from('portrait')}〜。納期は1週間程度です。`},
  'price-artist':{u:'/price/artist/',n:'アーティスト写真/ジャケット写真の料金',t:`アーティスト写真（アー写）・ジャケット写真撮影の料金 ${from('artist')}〜 | ${N}`,d:`アーティスト写真・ジャケット写真の撮影は、1〜1.5時間、30枚以上の納品で${from('artist')}〜（税込、交通費別）。納期は1週間程度です。`},
  'price-movie':{u:'/price/movie/',n:'動画撮影・編集の料金',t:`MV・ショート動画の撮影と編集の料金 | ${N}`,d:'SNS縦動画（ショート動画）の撮影33,000円〜、MV撮影44,000円〜（交通費別）。'},
@@ -118,6 +118,6 @@ const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
 const imgs=k=>k==='works'?P.works:k.startsWith('gallery-')?P.works.filter(x=>x.c===k.slice(8)):[];
 w('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${Object.keys(PG).map(k=>`<url><loc>${url(U(k))}</loc><lastmod>${day}</lastmod>${imgs(k).map(i=>`<image:image><image:loc>${url('/'+i.src)}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
-w('llms.txt',`# ${N}（_Koo_photo_）\n\n> ${PG.works.d}\n\n## 料金\n${cats.map(c=>`### ${c.n}\n${items.filter(i=>i.c===c.id).map(i=>`- ${i.n}：${yen(i.p)}〜${i.tax?`（${i.tax}）`:''} ${i.d}`).join('\n')}${c.note?`\n- ${c.note}`:''}`).join('\n\n')}\n\n## 交通費\n電車での往復分。1,000円以下は1,000円、それ以上は500円単位で切り上げ。料金のページで会場の最寄駅を入れると目安がわかります。\n\n## ページ\n${Object.keys(PG).map(k=>`- [${PG[k].n||'TOP'}](${url(U(k))}): ${PG[k].d}`).join('\n')}\n\n## 連絡先\n- Instagram・X：@_koo_photo_\n- メール：koo.photo.0116@gmail.com\n`);
+w('llms.txt',`# ${N}（_Koo_photo_）\n\n> ${PG.works.d}\n\n## 料金\n${cats.map(c=>`### ${c.n}\n${items.filter(i=>i.c===c.id).map(i=>`- ${i.n}：${yen(i.p)}〜${i.tax?`（${i.tax}）`:''} ${i.d}`).join('\n')}${c.note?`\n- ${c.note}`:''}`).join('\n\n')}\n\n## オプション\n- ライブ映像：30・45・60分以内は追加料金なし\n- ダイジェスト作成：＋11,000円\n- 深夜帯（23:00〜5:00）の撮影：交通費を除いた料金が×1.5\n\n## 交通費\n電車での往復分。1,000円以下は1,000円、それ以上は500円単位で切り上げ。料金のページで会場の最寄駅を入れると目安がわかります。\n\n## ページ\n${Object.keys(PG).map(k=>`- [${PG[k].n||'TOP'}](${url(U(k))}): ${PG[k].d}`).join('\n')}\n\n## 連絡先\n- Instagram・X：@_koo_photo_\n- メール：koo.photo.0116@gmail.com\n`);
 w('.nojekyll','');if(C.cname!==false)w('CNAME',new URL(BASE).hostname+'\n');
 console.log(`${Object.keys(PG).length}ページを書き出しました → ${out}/ （${BASE}、GA4: ${C.ga4||'未設定'}）`);
