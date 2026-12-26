@@ -231,7 +231,7 @@ form [aria-invalid=true]{border:2px solid #c02616}
        <div class="ext" id="extBox-portrait" hidden><label for="extT-portrait">希望の延長時間</label><select id="extT-portrait"><option value="30分">＋30分</option><option value="1時間">＋1時間</option><option value="1時間30分">＋1時間30分</option><option value="2時間">＋2時間</option><option value="2時間30分">＋2時間30分</option><option value="3時間">＋3時間</option></select></div></div>
       <div class="fast" data-for="artist"><label><input type="checkbox" id="oLong-artist"><span>撮影時間の延長<small>30分単位</small></span></label>
        <div class="ext" id="extBox-artist" hidden><label for="extT-artist">希望の延長時間</label><select id="extT-artist"><option value="30分">＋30分</option><option value="1時間">＋1時間</option><option value="1時間30分">＋1時間30分</option><option value="2時間">＋2時間</option><option value="2時間30分">＋2時間30分</option><option value="3時間">＋3時間</option></select></div></div>
-      <label data-for="live" class="fb"><input type="checkbox" id="oMain"><span>映像中心<small>イベント通し・ワンマンのみ＋11,000円</small></span></label>
+      <label data-for="live" class="fb"><input type="checkbox" id="oMain"><span>映像中心</span></label>
       <label data-for="live" class="fm"><input type="checkbox" id="oDig"><span>ダイジェスト作成<span id="digP">（＋5,500円〜）</span></span></label>
       <div class="fast" data-for="live"><label><input type="checkbox" id="oFast"><span><span id="fastT">即納を希望</span><small>追加料金なし</small></span></label>
        <div class="osub" id="fastSub" role="group" aria-label="即納を希望するもの" hidden><label><input type="checkbox" id="fPic">ライブ写真を即納</label><label><input type="checkbox" id="fMov">映像を即納</label></div></div>
@@ -276,7 +276,7 @@ footer{border-top:1px solid var(--line);padding:22px var(--g) 30px;display:flex;
 footer a{padding:10px 0}
 </style>
 
-<script src="/pages.js?v=f3db0282"></script>
+<script src="/pages.js?v=81e7f02d"></script>
 <footer><a href="https://www.instagram.com/_koo_photo_">Instagram</a><a href="https://x.com/_koo_photo_">X</a></footer>
 
 <script>
@@ -453,7 +453,7 @@ const items=[
  {c:'movie',id:'mv',n:'MV撮影',d:'納期2週間〜',p:55000,tax:'税込',trip:1,unit:'本'},
 ];
 for(let i=items.length;i--;)if(hid.includes(items[i].c))items.splice(i,1);
-const VIDEO=11000;                               /* イベント通し・ワンマンで「映像のみ」か「映像中心」を選んだときだけの追加。深夜帯は×1.5の対象 */
+const VIDEO=11000;                               /* イベント通し・ワンマンで「映像のみ」か「写真と映像」を選んだときだけの追加。深夜帯は×1.5の対象 */
 const DIGEST_ALL=11000, DIGEST=5500;            /* ダイジェスト作成：イベント通し・ワンマン／30・45・60分以内 */                                                /* 深夜帯でも同じ金額 */
 const NIGHT=1.5;                                  /* 深夜帯の撮影の倍率（交通費と編集にはかからない） */
 /* 「あてはまるものがあれば」の項目。撮影の種類（c）ごとに別々に選ぶ */
@@ -510,7 +510,7 @@ $('fPic').onchange=$('fMov').onchange=$('ltPhoto').onchange=$('ltMovie').onchang
 const kinds=l=>[...new Set(l.map(i=>cats.find(c=>c.id===i.c).n))].join('・');
 /* ライブ撮影：写真のみ・映像のみ・写真と映像 */
 const LT={photo:'写真のみ',movie:'映像のみ',both:'写真と映像'}, lt=()=>$('ltBoth').checked?'both':$('ltMovie').checked?'movie':'photo';
-const pr=i=>i.p+(i.id==='liveall'&&(lt()==='movie'||lt()==='both'&&$('oMain').checked)?VIDEO:0);
+const pr=i=>i.p+(i.id==='liveall'&&lt()!=='photo'?VIDEO:0);
 const wish=i=>{const x=i.startsWith('oLong-')?'＋'+$('extT-'+opts[i].c).value:i==='oFast'?[$('fPic').checked&&'ライブ写真',$('fMov').checked&&'映像'].filter(Boolean).join('・'):'';return opts[i].n+(x?`（${x}）`:'')};
 const label=i=>(i.c==='movie'?'':cats.find(c=>c.id===i.c).n+(i.c==='live'?`（${LT[lt()]}）`:'')+' ')+i.n+(q[i.id]>1?` × ${q[i.id]}${i.unit}`:'');
 
@@ -596,7 +596,7 @@ function draw(){
  for(const c of['portrait','artist']){const y=$('oLong-'+c).checked;$('extBox-'+c).hidden=!y;if(!y)$('extT-'+c).selectedIndex=0}
  $('fastSub').hidden=!$('oFast').checked;if(!$('oFast').checked)$('fPic').checked=$('fMov').checked=false;
  const trip=on.some(i=>i.trip), go2=trip&&fare?fare:0, dig=$('oDig').checked&&on.some(i=>i.c==='live')?q.liveall?DIGEST_ALL:DIGEST:0, stn=sta&&sta.replace(/(\(.*)?$/,'駅$1');
- const add=[trip&&fare===null&&'交通費',...new Set(ex.filter(i=>i.startsWith('oLong')&&on.some(x=>x.c===opts[i].c)).map(wish)),q.liveall&&lt()==='both'&&!$('oMain').checked&&'ライブ映像'].filter(Boolean);
+ const add=[trip&&fare===null&&'交通費',...new Set(ex.filter(i=>i.startsWith('oLong')&&on.some(x=>x.c===opts[i].c)).map(wish))].filter(Boolean);
  const cost=on.length?yen(sum+go2+dig)+'〜':'', inc=go2||night||dig?`${on.some(i=>i.c==='edit')?'撮影・編集':'撮影'} ${yen(sum)}〜${night?on.every(i=>!i.trip||isN(i))?'（深夜帯の撮影 ×1.5）':`（${kinds(on.filter(isN))}は深夜帯 ×1.5）`:''}${dig?` ＋ ダイジェスト作成 ${yen(dig)}`:''}${go2?` ＋ 交通費 ${yen(go2)}`:''}`:'', names=on.map(label).join('、'), date=day&&jp(day)+(sched[day]==='part'?' △時間帯によって可':'');
  $('total').textContent=cost||'0円';$('tNames').textContent=names;$('tNames').hidden=!names;$('toContact').hidden=$('clr').hidden=!names;
  $('staMsg').textContent=!sta?'':fare?`${stn}　交通費 ${yen(fare)}`:!$('staList').hidden?'':cand.length?'候補から駅を選んでください。':'この駅の交通費は、ご相談のときにお伝えします。';
