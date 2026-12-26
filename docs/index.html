@@ -577,6 +577,7 @@ $('addr').textContent=MAIL;
 function draw(){
  const T=lt();$('menu').dataset.lt=$('optBox').dataset.lt=T;
  if(T!=='both')$('oMain').checked=$('fPic').checked=$('fMov').checked=false;if(T==='photo')$('oDig').checked=false;
+ for(const i of items)if(i.c==='live')$('c-'+i.id).closest('.m').querySelector('.nm').nextElementSibling.textContent=T==='both'?'納品枚数は写真と映像の割合により変動':i.d;
  $('c-liveall').closest('.m').querySelector('.yen').firstChild.data=yen(pr(items.find(i=>i.id==='liveall')))+'〜';
  const on=items.filter(i=>q[i.id]), isN=i=>i.trip&&!!$('oNight-'+i.c)?.checked, night=on.some(isN), sum=on.reduce((a,i)=>a+Math.round(pr(i)*q[i.id]*(isN(i)?NIGHT:1)),0), ex=Object.keys(opts).filter(i=>$(i).checked);
  for(const i of items){const n=q[i.id]||0;$('c-'+i.id).checked=n>0;if(i.unit){$('n-'+i.id).hidden=!n;$('q-'+i.id).textContent=n+i.unit;$('n-'+i.id).firstChild.disabled=n<2}}
