@@ -91,7 +91,9 @@ const w=(f,s)=>{const p=path.join(out,f);fs.mkdirSync(path.dirname(p),{recursive
 const used=new Set([P.me,...Object.values(P.price),...P.works].map(p=>p.src));
 fs.mkdirSync(out+'/img');for(const s of used)fs.copyFileSync(s,path.join(out,s));fs.copyFileSync('og.jpg',out+'/og.jpg');fs.copyFileSync('photos.json',out+'/photos.json');fs.copyFileSync('fare.json',out+'/fare.json');fs.copyFileSync('schedule.json',out+'/schedule.json');
 // 表示中以外のページは共通ファイルから足す（移動してもメニューや日付の選択が消えない）
-w('pages.js',`{const S=${JSON.stringify(parts).replace(/</g,'\\u003c')};const n=document.currentScript;for(const k in S)if(!document.querySelector('section[data-p='+k+']'))n.insertAdjacentHTML('beforebegin',S[k])}`);
+const pagesJs=`{const S=${JSON.stringify(parts).replace(/</g,'\\u003c')};const n=document.currentScript;for(const k in S)if(!document.querySelector('section[data-p='+k+']'))n.insertAdjacentHTML('beforebegin',S[k])}`;
+// 古いブラウザキャッシュと混ざらないように、中身が変わるとURLも変える
+const PV=require('crypto').createHash('sha1').update(pagesJs).digest('hex').slice(0,8);w('pages.js',pagesJs);
 const page=(k,o={})=>{
  const g=PG[k],[p]=k.split('-');let s=H;
  s=s.replace(/<title>[\s\S]*?<meta name="description"[^>]*>/,()=>`<base href="/">
@@ -107,7 +109,7 @@ ${ga}`);
  s=s.replace('</head>','<style>.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>\n</head>');
  s=s.replace('<body data-p="works">',`<body data-p="${p}">`);
  let put=false;s=s.replace(/<!--S:(\w+)-->/g,(m,q)=>{if(q===p){put=true;return body(k)}return ''});if(!put)throw Error('section '+p);
- s=s.replace('<footer>','<script src="/pages.js"></script>\n<footer>');
+ s=s.replace('<footer>','<script src="/pages.js?v='+PV+'"></script>\n<footer>');
  return s};
 for(const k in PG)w(PG[k].u.slice(1)+'index.html',page(k));
 w('404.html',page('works',{t:`ページが見つかりません | ${N}`,no:1}));
