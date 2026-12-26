@@ -15,7 +15,7 @@ const from=c=>yen(Math.min(...items.filter(i=>i.c===c).map(i=>i.p)));
 const N='こうへい';
 const PG={
  works:{u:'/',t:`${N} | ライブ撮影・アーティスト写真のカメラマン（東京・神奈川）`,d:'東京・神奈川で活動するカメラマン、こうへい（_Koo_photo_）のポートフォリオ。バンドのライブ撮影（写真・映像）、アーティスト写真、ジャケット写真など。料金の概算と空き状況をサイトで確認できます。'},
- 'gallery-live':{u:'/gallery/',n:'ギャラリー（ライブ）',t:`ライブ写真のギャラリー | ${N}`,d:'こうへいが撮影したバンドのライブ写真とライブ映像の作品一覧。'},
+ 'gallery-live':{u:'/gallery/',n:'ギャラリー（ライブ）',t:`ライブ写真のギャラリー | ${N}`,d:'こうへいが撮影したバンドのライブ写真の作品一覧。'},
  'gallery-artist':{u:'/gallery/artist/',n:'ギャラリー（アーティスト写真/ジャケット写真）',t:`アーティスト写真（アー写）・ジャケット写真のギャラリー | ${N}`,d:'こうへいが撮影したバンドのアーティスト写真、ジャケット写真の作品一覧。'},
  'gallery-portrait':{u:'/gallery/portrait/',n:'ギャラリー（ポートレート）',t:`ポートレート写真のギャラリー | ${N}`,d:'こうへいが撮影したポートレート写真の作品一覧。'},
  'price-live':{u:'/price/',n:'ライブ撮影の料金',t:`ライブ撮影の料金 ${from('live')}〜 | ${N}`,d:`バンドのライブ撮影は30分以内${from('live')}〜、45分以内11,000円〜、60分以内16,500円〜、イベント通し・ワンマン22,000円〜、映像中心の場合33,000円〜（税込、交通費別）。写真は当日〜1日後に納品。東京・神奈川。`},
@@ -58,7 +58,7 @@ parts.works=fill(parts.works,'meCap',P.me.cap?'photo by '+esc(P.me.cap):'');
 const tabs=cats.map(c=>`<a href="${U('price-'+c.id)}">${c.n}</a>`).join('');
 const body=(k)=>{
  const [p,b]=k.split('-');let s=parts[p==='works'?'works':p];
- if(p==='gallery')s=fill(s,'gal2',wall(P.works.filter(w=>w.c===b))),s=b==='live'?s:s.replace('id="movies"','id="movies" hidden'),s=s.replace(/data-g="(\w+)"/g,(m,g)=>g===b?m:m+' hidden');
+ if(p==='gallery')s=fill(s,'gal2',wall(P.works.filter(w=>w.c===b))),s=s.replace(/data-g="(\w+)"/g,(m,g)=>g===b?m:m+' hidden');
  if(p==='price'){const c=cats.find(x=>x.id===b),i=P.price[b];s=fill(fill(fill(fill(setImg(s,'pImg',i),'ptabs',tabs),'pName',c.n),'menu',rows(b)),'pNote',esc(c.note));s=fill(s,'pCap',esc(i.cap));const V=b==='movie'&&P.videos||[];if(V.length)s=swap(swap(fill(s,'vids',V.map(v=>`<div><a class="vid${v.v?' v':''}" data-v="${v.id}" href="https://${v.v?'www.youtube.com/shorts/':'youtu.be/'}${v.id}" target="_blank" rel="noopener" aria-label="${esc(v.cap||'動画')}を再生"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""></a>${v.cap?`<p class="small">${esc(v.cap)}</p>`:''}</div>`).join('')),'id="vids" hidden','id="vids"'),'id="pPic"','id="pPic" hidden')}
  if(p==='gallery'||p==='price')s=s.replace(/<h2>(.*?)<\/h2>/,`<h1>${p==='gallery'?`ギャラリー<span class="vh">：${KIND[b]}</span>`:`料金<span class="vh">：${cats.find(x=>x.id===b).n}</span>`}</h1>`);
  if(p==='delivery'||p==='contact')s=s.replace(/<h2>(.*?)<\/h2>/,'<h1>$1</h1>');

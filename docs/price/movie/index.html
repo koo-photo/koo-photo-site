@@ -210,7 +210,7 @@ form [aria-invalid=true]{border:2px solid #c02616}
   <p>メニューを選ぶと概算が出ます。ほかの種類と組み合わせることもできます。</p>
   <div class="tabs" id="ptabs" role="navigation" aria-label="撮影の種類"><a href="/price/">ライブ撮影</a><a href="/price/portrait/">プロフィール・ポートレート撮影</a><a href="/price/artist/">アーティスト写真/ジャケット写真</a><a href="/price/movie/">動画撮影・編集</a></div>
   <div class="pg">
-   <figure><div id="pPic" hidden><img id="pImg" src="img/renge-blur.jpg" alt="光が流れるステージのギタリスト" style="aspect-ratio:1.5056"><figcaption class="small" id="pCap">花酔い レンゲ @renge_8741</figcaption></div><div class="vids" id="vids"><div><a class="vid" data-v="aiICEPw1vHg" href="https://youtu.be/aiICEPw1vHg" target="_blank" rel="noopener" aria-label="Gemüse “オーナメント”を再生"><img src="https://i.ytimg.com/vi/aiICEPw1vHg/hqdefault.jpg" alt=""></a><p class="small">Gemüse “オーナメント”</p></div><div><a class="vid" data-v="mlZhW7cMDzE" href="https://youtu.be/mlZhW7cMDzE" target="_blank" rel="noopener" aria-label="花酔い「膝栗毛」ライブ映像を再生"><img src="https://i.ytimg.com/vi/mlZhW7cMDzE/hqdefault.jpg" alt=""></a><p class="small">花酔い「膝栗毛」ライブ映像</p></div><div><a class="vid" data-v="1Ur_70bHpqE" href="https://youtu.be/1Ur_70bHpqE" target="_blank" rel="noopener" aria-label="花酔い「宝石」ライブ映像を再生"><img src="https://i.ytimg.com/vi/1Ur_70bHpqE/hqdefault.jpg" alt=""></a><p class="small">花酔い「宝石」ライブ映像</p></div></div></figure>
+   <figure><div id="pPic" hidden><img id="pImg" src="img/renge-blur.jpg" alt="光が流れるステージのギタリスト" style="aspect-ratio:1.5056"><figcaption class="small" id="pCap">花酔い レンゲ @renge_8741</figcaption></div><div class="vids" id="vids"><div><a class="vid" data-v="aiICEPw1vHg" href="https://youtu.be/aiICEPw1vHg" target="_blank" rel="noopener" aria-label="Gemüse “オーナメント”を再生"><img src="https://i.ytimg.com/vi/aiICEPw1vHg/hqdefault.jpg" alt=""></a><p class="small">Gemüse “オーナメント”</p></div></div></figure>
    <div>
     <h3 id="pName">動画撮影・編集</h3>
     <div id="menu"><div class="m"><label><span></span><span><span class="nm">SNS縦動画（ショート動画）の撮影</span><small>納期1週間〜</small></span><span class="yen">33,000円〜</span></label></div><div class="m"><label><span></span><span><span class="nm">MV撮影</span><small>納期2週間〜</small></span><span class="yen">44,000円〜</span></label></div></div>
@@ -267,7 +267,7 @@ footer{border-top:1px solid var(--line);padding:22px var(--g) 30px;display:flex;
 footer a{padding:10px 0}
 </style>
 
-<script src="/pages.js?v=e31aa8bb"></script>
+<script src="/pages.js?v=b5452528"></script>
 <footer><a href="https://www.instagram.com/_koo_photo_">Instagram</a><a href="https://x.com/_koo_photo_">X</a></footer>
 
 <script>
@@ -297,7 +297,7 @@ function lay(el,keep){
  works.forEach((w,i)=>{if(!keep(w))return;const t=c.reduce((a,b)=>b.h<a.h-.01?b:a);t.h+=1/ratio(w);t.s+=`<button type="button" data-i="${i}">${pic(w)}</button>`});
  el.innerHTML=c.map(x=>`<div>${x.s}</div>`).join('');
 }
-function gallery(){lay($('gal'),()=>true);if(KIND[sub])lay($('gal2'),w=>w.c===sub);$('movies').hidden=sub!=='live';document.querySelectorAll('#gBtn [data-g]').forEach(x=>x.hidden=x.dataset.g!==sub)}
+function gallery(){lay($('gal'),()=>true);if(KIND[sub])lay($('gal2'),w=>w.c===sub);document.querySelectorAll('#gBtn [data-g]').forEach(x=>x.hidden=x.dataset.g!==sub)}
 /* ---- 動画撮影・編集のYouTube動画（photos.json の videos。v は縦動画）。押すまでYouTubeは読み込まない ---- */
 const vidId=u=>{u=u.trim();const m=u.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed)\/)([\w-]{11})(?![\w-])/);return m?{id:m[1],v:/\/shorts\//.test(u)?1:undefined}:null};
 const okVid=v=>v&&/^[\w-]{11}$/.test(v.id);
