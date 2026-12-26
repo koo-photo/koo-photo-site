@@ -12,7 +12,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://koo-photo.com/#person","name":"こうへい","alternateName":"_Koo_photo_","jobTitle":"カメラマン","description":"バンドのライブ撮影（写真・映像）、アーティスト写真、ジャケット写真などを手がけるカメラマン。","url":"https://koo-photo.com/","image":"https://koo-photo.com/img/me.jpg","sameAs":["https://www.instagram.com/_koo_photo_","https://x.com/_koo_photo_"],"knowsAbout":["ライブ撮影","アーティスト写真","ポートレート","MV撮影","動画編集"]},{"@type":"ProfessionalService","@id":"https://koo-photo.com/#service","name":"_Koo_photo_","url":"https://koo-photo.com/","image":"https://koo-photo.com/og.jpg","founder":{"@id":"https://koo-photo.com/#person"},"areaServed":["東京都","神奈川県"],"email":"koo.photo.0116@gmail.com","priceRange":"5,000円〜","sameAs":["https://www.instagram.com/_koo_photo_","https://x.com/_koo_photo_"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TOP","item":"https://koo-photo.com/"},{"@type":"ListItem","position":2,"name":"ご案内","item":"https://koo-photo.com/info/"}]}]}</script>
-
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FFXH4F9KBD"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-FFXH4F9KBD');
+/* どこまで進んだか：見積もりを選んだ / 文面を作った / 送るボタンを押した。入力した内容は送らない */
+document.addEventListener('change',e=>{if(e.target.matches('#menu input')&&e.target.checked)gtag('event','select_menu',{menu:e.target.dataset.id})});
+document.addEventListener('submit',e=>{setTimeout(()=>{const s=document.getElementById('sent');if(s&&!s.hidden)gtag('event','make_message')},0)});
+document.addEventListener('click',e=>{const a=e.target.closest('#gm,#ml,#copy,#ig,#tw');if(a)gtag('event','generate_lead',{method:{gm:'gmail',ml:'mail',copy:'copy',ig:'instagram',tw:'x'}[a.id]})});</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sawarabi+Gothic&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -188,6 +193,7 @@ form [aria-invalid=true]{border:2px solid #c02616}
    <div><dt>写真・映像の使用</dt><dd><ul><li>納品データはご自由にお使いいただいて大丈夫です。</li><li>メンションまたはタグ付けをお願いいたします。</li><li>Webサイトに記載する際は、ユーザーIDの記載をお願いいたします。</li></ul></dd></div>
    <div><dt>データの保存</dt><dd>納品データ（写真・映像・音源）は、撮影月を含む3ヶ月間保存しております。再納品が必要な場合はお申し付けください。それ以前のデータの再納品はできかねます。</dd></div>
    <div><dt>データの破損</dt><dd>撮影データは4重のバックアップを行い、細心の注意を払って管理しておりますが、データが破損して納品ができない場合があります。その場合は、交通費を除いて依頼費の半額をお返しいたします。</dd></div>
+   <div><dt>アクセス解析</dt><dd>サイトの改善のため、Googleアナリティクスを使っています。Cookieを使って、見られたページや使われた機能などの情報がGoogleに送信されます。フォームに入力した内容は送信しません。詳しくは<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Googleの説明</a>をご覧ください。</dd></div>
   </dl>
  </div>
 </section>
