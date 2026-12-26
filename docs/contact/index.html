@@ -57,12 +57,12 @@ body[data-p=works] section:not([data-p=works]),body[data-p=gallery] section:not(
 <body data-p="contact">
 <script>
 /* 表示するページを #名前 で切り替える。['ページ','その中の分類','その中の場所'] */
-const VIEWS={works:['works'],'gallery-music':['gallery','music'],'gallery-portrait':['gallery','portrait'],
- 'price-live':['price','live'],'price-portrait':['price','portrait'],'price-artist':['price','artist'],'price-movie':['price','movie'],
+const VIEWS={works:['works'],'gallery-live':['gallery','live'],'gallery-artist':['gallery','artist'],'gallery-portrait':['gallery','portrait'],
+ 'price-live':['price','live'],'price-portrait':['price','portrait'],'price-artist':['price','artist'],'price-movie':['price','movie'],'price-edit':['price','edit'],
  delivery:['delivery'],profile:['works','','s-profile'],contact:['contact'],photos:['photos'],
  calendar:['contact','','s-calendar'],edit:['contact','','s-calendar'],request:['contact','','s-request'],
- gallery:['gallery','music'],price:['price','live'],order:['price','live']};
-const PATHS={"works":"/","gallery-music":"/gallery/","gallery-portrait":"/gallery/portrait/","price-live":"/price/","price-portrait":"/price/portrait/","price-artist":"/price/artist/","price-movie":"/price/movie/","delivery":"/info/","contact":"/contact/"}, TITLES={"/":"こうへい | ライブ撮影・アーティスト写真のカメラマン（東京・神奈川）","/gallery/":"ライブ写真・アーティスト写真のギャラリー | こうへい","/gallery/portrait/":"ポートレート写真のギャラリー | こうへい","/price/":"ライブ撮影の料金 8,800円〜 | こうへい","/price/portrait/":"プロフィール・ポートレート撮影の料金 10,000円〜 | こうへい","/price/artist/":"アーティスト写真（アー写）撮影の料金 22,000円〜 | こうへい","/price/movie/":"MV・ショート動画の撮影と編集の料金 | こうへい","/info/":"ご依頼の流れ・納期・キャンセル料 | こうへい","/contact/":"ご相談・お問い合わせ・空き状況 | こうへい"};
+ gallery:['gallery','live'],'gallery-music':['gallery','live'],price:['price','live'],order:['price','live']};
+const PATHS={"works":"/","gallery-live":"/gallery/","gallery-artist":"/gallery/artist/","gallery-portrait":"/gallery/portrait/","price-live":"/price/","price-portrait":"/price/portrait/","price-artist":"/price/artist/","price-movie":"/price/movie/","price-edit":"/price/edit/","delivery":"/info/","contact":"/contact/"}, TITLES={"/":"こうへい | ライブ撮影・アーティスト写真のカメラマン（東京・神奈川）","/gallery/":"ライブ写真のギャラリー | こうへい","/gallery/artist/":"アーティスト写真（アー写）のギャラリー | こうへい","/gallery/portrait/":"ポートレート写真のギャラリー | こうへい","/price/":"ライブ撮影の料金 8,800円〜 | こうへい","/price/portrait/":"プロフィール・ポートレート撮影の料金 10,000円〜 | こうへい","/price/artist/":"アーティスト写真（アー写）撮影の料金 22,000円〜 | こうへい","/price/movie/":"MV・ショート動画の撮影と編集の料金 | こうへい","/price/edit/":"YouTube動画の編集の料金 5,000円〜 | こうへい","/info/":"ご依頼の流れ・納期・キャンセル料 | こうへい","/contact/":"ご相談・お問い合わせ・空き状況 | こうへい"};
 const byPath=()=>Object.keys(PATHS).find(k=>PATHS[k]===location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/'));
 const viewNow=()=>VIEWS[location.hash.slice(1)]||VIEWS[byPath()]||VIEWS.works;
 document.body.dataset.p=viewNow()[0];
@@ -268,7 +268,8 @@ const cats=[
  {id:'live',n:'ライブ撮影',note:'交通費別。深夜帯は割増になります。時間や場所により料金が変わります。'},
  {id:'portrait',n:'プロフィール・ポートレート撮影',note:''},
  {id:'artist',n:'アーティスト写真',note:'交通費別。時間により料金が変わります。深夜帯は加算になります。'},
- {id:'movie',n:'動画撮影・編集',note:'撮影は交通費別で、深夜帯は加算になります。編集は素材量や尺により変わります。素材とトンマナをお送りください。'}
+ {id:'movie',n:'動画撮影・編集',note:'交通費別。深夜帯は加算になります。'},
+ {id:'edit',n:'YouTube動画の編集',note:'素材量や尺により料金が変わります。素材とトンマナをお送りください。'}
 ];
 /* ---- 写真：一覧は photos.json。サイト下の「写真の編集」から変えられる ---- */
 let P=null, P0=null, works=[], busy=false, target=null;
@@ -276,7 +277,7 @@ const urls={}, blobs={};                       /* 保存前に選んだ写真 */
 const url=p=>urls[p.src]||p.src, ratio=p=>+p.r||1.5;
 const okSrc=p=>p&&/^img\/[\w-]+\.jpg$/.test(p.src);
 const pic=p=>`<img src="${esc(url(p))}" alt="${esc(p.alt||p.cap)}" style="aspect-ratio:${ratio(p)}">`;
-const cols=()=>innerWidth<720?2:3, KIND={music:'音楽',portrait:'ポートレート'};
+const cols=()=>innerWidth<720?2:3, KIND={live:'ライブ',artist:'アーティスト写真',portrait:'ポートレート'};
 let sub='';
 /* 写真は切り抜かず、短い列から順に置いていく */
 function lay(el,keep){
@@ -284,7 +285,7 @@ function lay(el,keep){
  works.forEach((w,i)=>{if(!keep(w))return;const t=c.reduce((a,b)=>b.h<a.h-.01?b:a);t.h+=1/ratio(w);t.s+=`<button type="button" data-i="${i}">${pic(w)}</button>`});
  el.innerHTML=c.map(x=>`<div>${x.s}</div>`).join('');
 }
-function gallery(){lay($('gal'),()=>true);if(KIND[sub])lay($('gal2'),w=>w.c===sub);$('movies').hidden=sub!=='music'}
+function gallery(){lay($('gal'),()=>true);if(KIND[sub])lay($('gal2'),w=>w.c===sub);$('movies').hidden=sub!=='live'}
 function pricePic(){const p=P&&P.price[sub];if(!p)return;const m=$('pImg');if(m.getAttribute('src')!==url(p))m.src=url(p);m.alt=p.alt||p.cap;m.style.aspectRatio=ratio(p);$('pCap').textContent=p.cap}
 let had=cols();addEventListener('resize',()=>{if(P&&cols()!==had){had=cols();gallery()}});
 function site(){
@@ -321,7 +322,7 @@ async function take(files,k){
    const {b,r}=await shrink(f), src=`img/u-${Date.now().toString(36)}-${++serial}.jpg`;
    blobs[src]=b;urls[src]=URL.createObjectURL(b);
    if(k){const p=get(k);p.src=src;p.r=r;p.alt=''}
-   else P.works.push({src,cap:'',alt:'',r,c:'music'});
+   else P.works.push({src,cap:'',alt:'',r,c:'live'});
   }catch{bad++}
   if(k)break;
  }
@@ -369,7 +370,7 @@ $('phSave').onclick=async()=>{
 addEventListener('beforeunload',e=>{if(P&&dirty())e.preventDefault()});
 photosReady.then(j=>{
  if(!okSrc(j.me)||!Array.isArray(j.works))throw 0;
- j.works=j.works.filter(okSrc);j.price=j.price||{};for(const c of cats)if(!okSrc(j.price[c.id]))j.price[c.id]={...j.works[0]};for(const w of j.works)if(!KIND[w.c])w.c='music';P=j;P0=copyOf(j);site();admin();if(viewNow()[2]==='s-profile')go();
+ j.works=j.works.filter(okSrc);j.price=j.price||{};for(const c of cats)if(!okSrc(j.price[c.id]))j.price[c.id]={...j.works[0]};for(const w of j.works)if(!KIND[w.c])w.c='live';P=j;P0=copyOf(j);site();admin();if(viewNow()[2]==='s-profile')go();
 }).catch(()=>{$('gal').textContent=$('gal2').textContent='写真を読み込めませんでした。ページを開き直してください。';$('phAdd').disabled=true});
 let cur=0, list=[];
 const show=i=>{cur=(i+list.length)%list.length;const w=works[list[cur]];$('boxImg').src=url(w);$('boxImg').alt=w.alt||w.cap;$('boxCap').textContent=w.cap};
@@ -387,7 +388,7 @@ const items=[
  {c:'artist',id:'artist',n:'1〜1.5時間',d:'30枚以上納品、納期1週間程度',p:22000,tax:'税込',trip:1},
  {c:'movie',id:'short',n:'SNS縦動画（ショート動画）の撮影',d:'納期1週間〜',p:33000,trip:1,unit:'本'},
  {c:'movie',id:'mv',n:'MV撮影',d:'納期2週間〜',p:44000,trip:1,unit:'本'},
- {c:'movie',id:'edit',n:'YouTube動画の編集（1分尺）',d:'カット、テロップ、SE、BGMなど。納期3〜7日。Premiere Pro使用',p:5000,unit:'本'}
+ {c:'edit',id:'edit',n:'1分尺',d:'カット、テロップ、SE、BGMなど。納期3〜7日。Premiere Pro使用',p:5000,unit:'本'}
 ];
 const opts={oNight:'深夜帯の撮影',oLong:'撮影時間の延長',oMovie:'ライブ映像も希望',oFast:'即納を希望'};
 let q={}, day='';

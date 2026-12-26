@@ -29,6 +29,12 @@
    "cap": "花酔い レンゲ @renge_8741",
    "alt": "光が流れるステージのギタリスト",
    "r": 1.5056
+  },
+  "edit": {
+   "src": "img/scha.jpg",
+   "cap": "CARAMEL CANDiD 莎 @scha90s",
+   "alt": "赤いギターを抱えて演奏する人",
+   "r": 1.5056
   }
  },
  "works": [
@@ -37,49 +43,49 @@
    "cap": "CARAMEL CANDiD おと @rg_did",
    "alt": "青いライトのステージで、マイクの前でギターを弾くボーカリスト",
    "r": 1.5056,
-   "c": "music"
+   "c": "live"
   },
   {
    "src": "img/renge.jpg",
    "cap": "花酔い レンゲ @renge_8741",
    "alt": "赤と青の照明の中で歌うギターボーカル",
    "r": 1.5056,
-   "c": "music"
+   "c": "live"
   },
   {
    "src": "img/chihiro.jpg",
    "cap": "紫苑sup 千陽 @chi.__.227",
    "alt": "マイクの前でベースを弾く人",
    "r": 1.5056,
-   "c": "music"
+   "c": "live"
   },
   {
    "src": "img/moko.jpg",
    "cap": "CARAMEL CANDiD MOKO @moko_caracan_i",
    "alt": "ドラムを叩く人",
    "r": 1.5056,
-   "c": "music"
+   "c": "live"
   },
   {
    "src": "img/renge-blur.jpg",
    "cap": "花酔い レンゲ @renge_8741",
    "alt": "光が流れるステージのギタリスト",
    "r": 1.5056,
-   "c": "music"
+   "c": "live"
   },
   {
    "src": "img/scha.jpg",
    "cap": "CARAMEL CANDiD 莎 @scha90s",
    "alt": "赤いギターを抱えて演奏する人",
    "r": 1.5056,
-   "c": "music"
+   "c": "live"
   },
   {
    "src": "img/morikana.jpg",
    "cap": "花酔い もりかな @moricana_8741",
    "alt": "紫の光の中でベースを弾く人",
    "r": 1.5056,
-   "c": "music"
+   "c": "live"
   },
   {
    "src": "img/hanako.jpg",
@@ -93,21 +99,21 @@
    "cap": "ミッドナイトシープ @sheep__band",
    "alt": "夕暮れの川に立つ3人組バンド",
    "r": 1.5056,
-   "c": "music"
+   "c": "artist"
   },
   {
    "src": "img/sheepman.jpg",
    "cap": "Sheep Man @sheepman_band",
    "alt": "屋上の階段に並ぶ4人組バンド",
    "r": 1.5056,
-   "c": "music"
+   "c": "artist"
   },
   {
    "src": "img/single.jpg",
    "cap": "Sheep Man 2nd single『日常の行方』",
    "alt": "橋の上で振り返る人。シングルのジャケット写真",
    "r": 1.5056,
-   "c": "music"
+   "c": "artist"
   },
   {
    "src": "img/sunflower.jpg",

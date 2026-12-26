@@ -24,6 +24,8 @@ for(const e of events){
 }
 const auto={};
 for(const d of Object.keys(acc).sort())if(d>=today)auto[d]=acc[d].full||acc[d].ms>=FULL_H*H?'full':'part';
+// カレンダー以外で△にする日（貼ってもらったシフト表など。日付だけの一覧）
+const extra=read('extra.json',[]);
 const pub=read('schedule.json',{}), last=read('calendar.json',{}), manual=read('manual.json',{});
 const ahead=o=>Object.keys(o).filter(d=>d>=today).length;
 if(!force&&ahead(last)>=4&&ahead(auto)<ahead(last)/2){console.error(`中止: 予定のある日が ${ahead(last)} 日から ${ahead(auto)} 日に減っています`);process.exit(2)}
@@ -34,7 +36,7 @@ for(const d of Object.keys(manual)){
  // 手で○にした日に予定が増えたら、予定を優先する
  else if(manual[d]==='open'&&(auto[d]||'open')!==(last[d]||'open')&&auto[d])delete manual[d];
 }
-const out={...auto};
+const out={...Object.fromEntries(extra.filter(d=>d>=today).map(d=>[d,'part'])),...auto};
 for(const[d,v]of Object.entries(manual))if(v==='open')delete out[d];else out[d]=v;
 const sort=o=>Object.fromEntries(Object.entries(o).sort()), save=(f,o)=>fs.writeFileSync(f,JSON.stringify(sort(o),null,1)+'\n');
 const w={full:'×',part:'△'}, diff=[];

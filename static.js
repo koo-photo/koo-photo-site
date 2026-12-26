@@ -6,19 +6,22 @@ let H=fs.readFileSync('index.html','utf8');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'), yen=n=>n.toLocaleString('ja-JP')+'円';
 const swap=(s,a,b)=>{if(!s.includes(a))throw Error('見つからない: '+a.slice(0,60));return s.split(a).join(b)};
 const lit=n=>{const i=H.indexOf(`const ${n}=[`),j=H.indexOf('\n];',i);if(i<0||j<0)throw Error(n);return Function('return '+H.slice(i+`const ${n}=`.length,j+2))()};
-const cats=lit('cats'),items=lit('items');
+const cats=lit('cats'),items=lit('items'),KIND={live:'ライブ',artist:'アーティスト写真',portrait:'ポートレート'};
+for(const w of P.works)if(!KIND[w.c])throw Error('写真の種類が違います: '+w.src);
 
 // ---- ページ一覧（キーは index.html の #名前） ----
 const from=c=>yen(Math.min(...items.filter(i=>i.c===c).map(i=>i.p)));
 const N='こうへい';
 const PG={
  works:{u:'/',t:`${N} | ライブ撮影・アーティスト写真のカメラマン（東京・神奈川）`,d:'東京・神奈川で活動するカメラマン、こうへい（_Koo_photo_）のポートフォリオ。バンドのライブ撮影（写真・映像）、アーティスト写真、ジャケット写真など。料金の概算と空き状況をサイトで確認できます。'},
- 'gallery-music':{u:'/gallery/',n:'ギャラリー（音楽）',t:`ライブ写真・アーティスト写真のギャラリー | ${N}`,d:'こうへいが撮影したバンドのライブ写真、アーティスト写真、ジャケット写真、ライブ映像。'},
+ 'gallery-live':{u:'/gallery/',n:'ギャラリー（ライブ）',t:`ライブ写真のギャラリー | ${N}`,d:'こうへいが撮影したバンドのライブ写真とライブ映像の作品一覧。'},
+ 'gallery-artist':{u:'/gallery/artist/',n:'ギャラリー（アーティスト写真）',t:`アーティスト写真（アー写）のギャラリー | ${N}`,d:'こうへいが撮影したバンドのアーティスト写真、ジャケット写真の作品一覧。'},
  'gallery-portrait':{u:'/gallery/portrait/',n:'ギャラリー（ポートレート）',t:`ポートレート写真のギャラリー | ${N}`,d:'こうへいが撮影したポートレート写真の作品一覧。'},
  'price-live':{u:'/price/',n:'ライブ撮影の料金',t:`ライブ撮影の料金 ${from('live')}〜 | ${N}`,d:`バンドのライブ撮影は30分以内${from('live')}〜、60分以内16,500円〜、イベント通し・ワンマン22,000円〜（税込、交通費別）。写真は当日〜1日後に納品。東京・神奈川。`},
  'price-portrait':{u:'/price/portrait/',n:'プロフィール・ポートレート撮影の料金',t:`プロフィール・ポートレート撮影の料金 ${from('portrait')}〜 | ${N}`,d:`プロフィール写真・ポートレートの撮影は、撮影時間1時間、40カットで${from('portrait')}〜。納期は1週間程度です。`},
  'price-artist':{u:'/price/artist/',n:'アーティスト写真の料金',t:`アーティスト写真（アー写）撮影の料金 ${from('artist')}〜 | ${N}`,d:`バンド・アーティストの写真撮影は、1〜1.5時間、30枚以上の納品で${from('artist')}〜（税込、交通費別）。納期は1週間程度です。`},
- 'price-movie':{u:'/price/movie/',n:'動画撮影・編集の料金',t:`MV・ショート動画の撮影と編集の料金 | ${N}`,d:'SNS縦動画（ショート動画）の撮影33,000円〜、MV撮影44,000円〜、YouTube動画の編集5,000円〜。'},
+ 'price-movie':{u:'/price/movie/',n:'動画撮影・編集の料金',t:`MV・ショート動画の撮影と編集の料金 | ${N}`,d:'SNS縦動画（ショート動画）の撮影33,000円〜、MV撮影44,000円〜（交通費別）。'},
+ 'price-edit':{u:'/price/edit/',n:'YouTube動画の編集の料金',t:`YouTube動画の編集の料金 ${from('edit')}〜 | ${N}`,d:`YouTube動画の編集は1分尺${from('edit')}〜。カット、テロップ、SE、BGMなど。納期は3〜7日です。`},
  delivery:{u:'/info/',n:'ご案内',t:`ご依頼の流れ・納期・キャンセル料 | ${N}`,d:'撮影のご依頼の流れ、ライブ写真・映像の納期、納品方法、キャンセル料、写真の使用、データの保存期間について。'},
  contact:{u:'/contact/',n:'ご相談・お問い合わせ',t:`ご相談・お問い合わせ・空き状況 | ${N}`,d:'撮影のご相談・お問い合わせ。空き状況カレンダーから希望日を選び、メールかInstagram・XのDMで送れます。'}
 };
@@ -53,9 +56,9 @@ parts.works=fill(parts.works,'meCap',P.me.cap?'photo by '+esc(P.me.cap):'');
 const tabs=cats.map(c=>`<a href="${U('price-'+c.id)}">${c.n}</a>`).join('');
 const body=(k)=>{
  const [p,b]=k.split('-');let s=parts[p==='works'?'works':p];
- if(p==='gallery')s=fill(s,'gal2',wall(P.works.filter(w=>w.c===b))),s=b==='music'?s:s.replace('id="movies"','id="movies" hidden');
+ if(p==='gallery')s=fill(s,'gal2',wall(P.works.filter(w=>w.c===b))),s=b==='live'?s:s.replace('id="movies"','id="movies" hidden');
  if(p==='price'){const c=cats.find(x=>x.id===b),i=P.price[b];s=fill(fill(fill(fill(setImg(s,'pImg',i),'ptabs',tabs),'pName',c.n),'menu',rows(b)),'pNote',esc(c.note));s=fill(s,'pCap',esc(i.cap))}
- if(p==='gallery'||p==='price')s=s.replace(/<h2>(.*?)<\/h2>/,`<h1>${p==='gallery'?`ギャラリー<span class="vh">：${b==='music'?'音楽':'ポートレート'}</span>`:`料金<span class="vh">：${cats.find(x=>x.id===b).n}</span>`}</h1>`);
+ if(p==='gallery'||p==='price')s=s.replace(/<h2>(.*?)<\/h2>/,`<h1>${p==='gallery'?`ギャラリー<span class="vh">：${KIND[b]}</span>`:`料金<span class="vh">：${cats.find(x=>x.id===b).n}</span>`}</h1>`);
  if(p==='delivery'||p==='contact')s=s.replace(/<h2>(.*?)<\/h2>/,'<h1>$1</h1>');
  return s};
 
@@ -110,7 +113,7 @@ for(const k in PG)w(PG[k].u.slice(1)+'index.html',page(k));
 w('404.html',page('works',{t:`ページが見つかりません | ${N}`,no:1}));
 w('favicon.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#222"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>');
 const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
-const imgs=k=>k==='works'?P.works:k==='gallery-music'?P.works.filter(x=>x.c==='music'):k==='gallery-portrait'?P.works.filter(x=>x.c==='portrait'):[];
+const imgs=k=>k==='works'?P.works:k.startsWith('gallery-')?P.works.filter(x=>x.c===k.slice(8)):[];
 w('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${Object.keys(PG).map(k=>`<url><loc>${url(U(k))}</loc><lastmod>${day}</lastmod>${imgs(k).map(i=>`<image:image><image:loc>${url('/'+i.src)}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 w('llms.txt',`# ${N}（_Koo_photo_）\n\n> ${PG.works.d}\n\n## 料金\n${cats.map(c=>`### ${c.n}\n${items.filter(i=>i.c===c.id).map(i=>`- ${i.n}：${yen(i.p)}〜${i.tax?`（${i.tax}）`:''} ${i.d}`).join('\n')}${c.note?`\n- ${c.note}`:''}`).join('\n\n')}\n\n## ページ\n${Object.keys(PG).map(k=>`- [${PG[k].n||'TOP'}](${url(U(k))}): ${PG[k].d}`).join('\n')}\n\n## 連絡先\n- Instagram・X：@_koo_photo_\n- メール：koo.photo.0116@gmail.com\n`);
