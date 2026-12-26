@@ -56,7 +56,7 @@ parts.works=fill(parts.works,'meCap',P.me.cap?'photo by '+esc(P.me.cap):'');
 const tabs=cats.map(c=>`<a href="${U('price-'+c.id)}">${c.n}</a>`).join('');
 const body=(k)=>{
  const [p,b]=k.split('-');let s=parts[p==='works'?'works':p];
- if(p==='gallery')s=fill(s,'gal2',wall(P.works.filter(w=>w.c===b))),s=b==='live'?s:s.replace('id="movies"','id="movies" hidden');
+ if(p==='gallery')s=fill(s,'gal2',wall(P.works.filter(w=>w.c===b))),s=b==='live'?s:s.replace('id="movies"','id="movies" hidden'),s=s.replace(/data-g="(\w+)"/g,(m,g)=>g===b?m:m+' hidden');
  if(p==='price'){const c=cats.find(x=>x.id===b),i=P.price[b];s=fill(fill(fill(fill(setImg(s,'pImg',i),'ptabs',tabs),'pName',c.n),'menu',rows(b)),'pNote',esc(c.note));s=fill(s,'pCap',esc(i.cap))}
  if(p==='gallery'||p==='price')s=s.replace(/<h2>(.*?)<\/h2>/,`<h1>${p==='gallery'?`ギャラリー<span class="vh">：${KIND[b]}</span>`:`料金<span class="vh">：${cats.find(x=>x.id===b).n}</span>`}</h1>`);
  if(p==='delivery'||p==='contact')s=s.replace(/<h2>(.*?)<\/h2>/,'<h1>$1</h1>');

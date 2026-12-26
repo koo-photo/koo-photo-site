@@ -261,7 +261,7 @@ footer{border-top:1px solid var(--line);padding:22px var(--g) 30px;display:flex;
 footer a{padding:10px 0}
 </style>
 
-<script src="/pages.js?v=3ff7e1a7"></script>
+<script src="/pages.js?v=242a2592"></script>
 <footer><a href="https://www.instagram.com/_koo_photo_">Instagram</a><a href="https://x.com/_koo_photo_">X</a></footer>
 
 <script>
@@ -291,7 +291,7 @@ function lay(el,keep){
  works.forEach((w,i)=>{if(!keep(w))return;const t=c.reduce((a,b)=>b.h<a.h-.01?b:a);t.h+=1/ratio(w);t.s+=`<button type="button" data-i="${i}">${pic(w)}</button>`});
  el.innerHTML=c.map(x=>`<div>${x.s}</div>`).join('');
 }
-function gallery(){lay($('gal'),()=>true);if(KIND[sub])lay($('gal2'),w=>w.c===sub);$('movies').hidden=sub!=='live'}
+function gallery(){lay($('gal'),()=>true);if(KIND[sub])lay($('gal2'),w=>w.c===sub);$('movies').hidden=sub!=='live';document.querySelectorAll('#gBtn [data-g]').forEach(x=>x.hidden=x.dataset.g!==sub)}
 function pricePic(){const p=P&&P.price[sub];if(!p)return;const m=$('pImg');if(m.getAttribute('src')!==url(p))m.src=url(p);m.alt=p.alt||p.cap;m.style.aspectRatio=ratio(p);$('pCap').textContent=p.cap}
 let had=cols();addEventListener('resize',()=>{if(P&&cols()!==had){had=cols();gallery()}});
 /* ---- ホームのスライド：「写真の編集」で「ホームのスライドに出す」を選んだ写真（photos.json の s） ---- */

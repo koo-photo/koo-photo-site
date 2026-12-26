@@ -132,6 +132,10 @@ dialog svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;s
   <div class="tabs" role="navigation" aria-label="ギャラリーの種類"><a href="/gallery/">ライブ</a><a href="/gallery/artist/">アーティスト写真/ジャケット写真</a><a href="/gallery/portrait/">ポートレート</a></div>
   <div class="gal" id="gal2"><div><button type="button" aria-label="ミッドナイトシープ @sheep__bandを拡大"><img src="img/midnightsheep.jpg" alt="ミッドナイトシープ @sheep__band：夕暮れの川に立つ3人組バンド" style="aspect-ratio:1.5056"></button></div><div><button type="button" aria-label="Sheep Man @sheepman_bandを拡大"><img src="img/sheepman.jpg" alt="Sheep Man @sheepman_band：屋上の階段に並ぶ4人組バンド" style="aspect-ratio:1.5056"></button></div><div><button type="button" aria-label="Sheep Man 2nd single『日常の行方』を拡大"><img src="img/single.jpg" alt="Sheep Man 2nd single『日常の行方』：橋の上で振り返る人。シングルのジャケット写真" style="aspect-ratio:1.5056"></button></div></div>
   <p class="after" id="movies" hidden>ライブ映像：<a href="https://youtu.be/mlZhW7cMDzE">花酔い「膝栗毛」</a>　<a href="https://youtu.be/1Ur_70bHpqE">花酔い「宝石」</a></p>
+  <div class="after" id="gBtn">
+   <a class="btn" data-g="live" hidden href="/price/">料金を見る</a><a class="btn" data-g="artist" href="/price/artist/">料金を見る</a><a class="btn" data-g="portrait" hidden href="/price/portrait/">料金を見る</a>
+   <a class="btn alt" style="margin-top:10px" href="/contact/">ご相談・お問い合わせ</a>
+  </div>
  </div>
 </section>
 <dialog id="box" aria-label="写真の拡大表示"><img id="boxImg" alt=""><p id="boxCap"></p>
@@ -235,7 +239,7 @@ footer{border-top:1px solid var(--line);padding:22px var(--g) 30px;display:flex;
 footer a{padding:10px 0}
 </style>
 
-<script src="/pages.js?v=3ff7e1a7"></script>
+<script src="/pages.js?v=242a2592"></script>
 <footer><a href="https://www.instagram.com/_koo_photo_">Instagram</a><a href="https://x.com/_koo_photo_">X</a></footer>
 
 <script>
@@ -265,7 +269,7 @@ function lay(el,keep){
  works.forEach((w,i)=>{if(!keep(w))return;const t=c.reduce((a,b)=>b.h<a.h-.01?b:a);t.h+=1/ratio(w);t.s+=`<button type="button" data-i="${i}">${pic(w)}</button>`});
  el.innerHTML=c.map(x=>`<div>${x.s}</div>`).join('');
 }
-function gallery(){lay($('gal'),()=>true);if(KIND[sub])lay($('gal2'),w=>w.c===sub);$('movies').hidden=sub!=='live'}
+function gallery(){lay($('gal'),()=>true);if(KIND[sub])lay($('gal2'),w=>w.c===sub);$('movies').hidden=sub!=='live';document.querySelectorAll('#gBtn [data-g]').forEach(x=>x.hidden=x.dataset.g!==sub)}
 function pricePic(){const p=P&&P.price[sub];if(!p)return;const m=$('pImg');if(m.getAttribute('src')!==url(p))m.src=url(p);m.alt=p.alt||p.cap;m.style.aspectRatio=ratio(p);$('pCap').textContent=p.cap}
 let had=cols();addEventListener('resize',()=>{if(P&&cols()!==had){had=cols();gallery()}});
 /* ---- ホームのスライド：「写真の編集」で「ホームのスライドに出す」を選んだ写真（photos.json の s） ---- */
