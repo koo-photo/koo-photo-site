@@ -251,7 +251,7 @@ form [aria-invalid=true]{border:2px solid #c02616}
       <div class="fast" data-for="portrait"><label><input type="checkbox" id="oLong-portrait"><span>撮影時間の延長<small>30分ごとに＋2,500円</small></span></label>
        <div class="ext" id="extBox-portrait" hidden><label for="extT-portrait">希望の延長時間</label><select id="extT-portrait"><option value="30分">＋30分（2,500円）</option><option value="1時間">＋1時間（5,000円）</option><option value="1時間30分">＋1時間30分（7,500円）</option><option value="2時間">＋2時間（10,000円）</option><option value="2時間30分">＋2時間30分（12,500円）</option><option value="3時間">＋3時間（15,000円）</option></select></div></div>
       <div class="fast" data-for="portrait"><label><input type="checkbox" id="oCut"><span>カット数の追加<small>10カットごとに＋1,500円</small></span></label>
-       <div class="ext" id="cutBox" hidden><label for="cutT">希望の追加カット数</label><select id="cutT"><option value="10カット">＋10カット（1,500円）</option><option value="20カット">＋20カット（3,000円）</option><option value="30カット">＋30カット（4,500円）</option><option value="40カット">＋40カット（6,000円）</option><option value="50カット">＋50カット（7,500円）</option></select></div></div>
+       <div class="ext" id="cutBox" hidden><label for="cutT">希望の追加カット数</label><select id="cutT"></select></div></div>
       <div class="fast" data-for="artist"><label><input type="checkbox" id="oLong-artist"><span>撮影時間の延長<small>30分ごとに＋2,500円</small></span></label>
        <div class="ext" id="extBox-artist" hidden><label for="extT-artist">希望の延長時間</label><select id="extT-artist"><option value="30分">＋30分（2,500円）</option><option value="1時間">＋1時間（5,000円）</option><option value="1時間30分">＋1時間30分（7,500円）</option><option value="2時間">＋2時間（10,000円）</option><option value="2時間30分">＋2時間30分（12,500円）</option><option value="3時間">＋3時間（15,000円）</option></select></div></div>
       <label data-for="live" class="fb"><input type="checkbox" id="oMain"><span>映像中心<small>追加料金なし</small></span></label>
@@ -567,7 +567,7 @@ for(let i=items.length;i--;)if(hid.includes(items[i].c))items.splice(i,1);
 const VIDEO=11000;                               /* イベント通し・ワンマンで「映像のみ」か「写真と映像」を選んだときだけの追加。深夜帯は×1.5の対象 */
 const DIGEST_ALL=11000, DIGEST=5500;            /* ダイジェスト作成：イベント通し・ワンマン／30・45・60分以内 */                                                /* 深夜帯でも同じ金額 */
 const EXT={portrait:2500,artist:2500};            /* 撮影時間の延長：30分ごとの金額（書いていない種類は「別途」）。深夜帯は×1.5の対象 */
-const CUT=1500;                                   /* ポートレートのカット数の追加：10カットごとの金額 */
+const CUT=1500, CUTMAX={port:2,port80:5};        /* ポートレートのカット数の追加：10カットごとの金額と、選べる上限（2＝＋20カットまで） */
 const NIGHT=1.5;                                  /* 深夜帯の撮影の倍率（交通費と編集にはかからない） */
 /* 「あてはまるものがあれば」の項目。撮影の種類（c）ごとに別々に選ぶ */
 const T1='深夜帯の撮影（23:00〜5:00、×1.5）', T2='撮影時間の延長';
@@ -705,6 +705,8 @@ function draw(){
  const on=items.filter(i=>q[i.id]), isN=i=>i.trip&&!!$('oNight-'+i.c)?.checked, night=on.some(isN), sum=on.reduce((a,i)=>a+Math.round(pr(i)*q[i.id]*(isN(i)?NIGHT:1)),0), ex=Object.keys(opts).filter(i=>$(i).checked);
  for(const i of items){const n=q[i.id]||0;$('c-'+i.id).checked=n>0;if(i.unit){$('n-'+i.id).hidden=!n;$('q-'+i.id).textContent=n+i.unit;$('n-'+i.id).firstChild.disabled=n<2}}
  for(const c of['portrait','artist']){const y=$('oLong-'+c).checked;$('extBox-'+c).hidden=!y;if(!y)$('extT-'+c).selectedIndex=0}
+ const cm=q.port?CUTMAX.port:CUTMAX.port80, ct=$('cutT');
+ if(ct.length!==cm){const k=Math.min(Math.max(ct.selectedIndex,0),cm-1);ct.innerHTML=Array.from({length:cm},(_,i)=>`<option value="${10*i+10}カット">＋${10*i+10}カット（${yen(CUT*(i+1))}）</option>`).join('');ct.selectedIndex=k}
  $('cutBox').hidden=!$('oCut').checked;if(!$('oCut').checked)$('cutT').selectedIndex=0;
  $('fastSub').hidden=!$('oFast').checked;if(!$('oFast').checked)$('fPic').checked=$('fMov').checked=false;
  const trip=on.some(i=>i.trip), go2=trip&&fare?fare:0, dig=$('oDig').checked&&on.some(i=>i.c==='live')?q.liveall?DIGEST_ALL:DIGEST:0, ext=Object.keys(EXT).reduce((a,c)=>a+($('oLong-'+c).checked&&on.some(i=>i.c===c)?EXT[c]*($('extT-'+c).selectedIndex+1)*($('oNight-'+c)?.checked?NIGHT:1):0),0), cut=$('oCut').checked&&on.some(i=>i.c==='portrait')?CUT*($('cutT').selectedIndex+1):0, stn=sta&&sta.replace(/(\(.*)?$/,'駅$1');
