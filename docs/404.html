@@ -266,7 +266,7 @@ footer{border-top:1px solid var(--line);padding:22px var(--g) 30px;display:flex;
 footer a{padding:10px 0}
 </style>
 
-<script src="/pages.js?v=66b6a538"></script>
+<script src="/pages.js?v=ce17de52"></script>
 <footer><a href="https://www.instagram.com/_koo_photo_">Instagram</a><a href="https://x.com/_koo_photo_">X</a></footer>
 
 <script>
@@ -444,7 +444,7 @@ const items=[
 ];
 for(let i=items.length;i--;)if(hid.includes(items[i].c))items.splice(i,1);
 const VIDEO=11000;                               /* イベント通し・ワンマンで「映像のみ」か「映像中心」を選んだときだけの追加。深夜帯は×1.5の対象 */
-const DIGEST=11000;                              /* ダイジェスト作成。深夜帯でも同じ金額 */
+const DIGEST_ALL=11000, DIGEST=5500;            /* ダイジェスト作成：イベント通し・ワンマン／30・45・60分以内 */                                                /* 深夜帯でも同じ金額 */
 const NIGHT=1.5;                                  /* 深夜帯の撮影の倍率（交通費と編集にはかからない） */
 /* 「あてはまるものがあれば」の項目。撮影の種類（c）ごとに別々に選ぶ */
 const T1='深夜帯の撮影（23:00〜5:00、×1.5）', T2='撮影時間の延長';
@@ -578,12 +578,13 @@ function draw(){
  const T=lt();$('menu').dataset.lt=$('optBox').dataset.lt=T;
  if(T!=='both')$('oMain').checked=$('fPic').checked=$('fMov').checked=false;if(T==='photo')$('oDig').checked=false;
  for(const i of items)if(i.c==='live')$('c-'+i.id).closest('.m').querySelector('.nm').nextElementSibling.textContent=T==='both'?'納品枚数は写真と映像の割合により変動':i.d;
+ $('digP').textContent=`（＋${yen(q.liveall?DIGEST_ALL:DIGEST)}${items.some(i=>i.c==='live'&&q[i.id])?'':'〜'}）`;
  $('c-liveall').closest('.m').querySelector('.yen').firstChild.data=yen(pr(items.find(i=>i.id==='liveall')))+'〜';
  const on=items.filter(i=>q[i.id]), isN=i=>i.trip&&!!$('oNight-'+i.c)?.checked, night=on.some(isN), sum=on.reduce((a,i)=>a+Math.round(pr(i)*q[i.id]*(isN(i)?NIGHT:1)),0), ex=Object.keys(opts).filter(i=>$(i).checked);
  for(const i of items){const n=q[i.id]||0;$('c-'+i.id).checked=n>0;if(i.unit){$('n-'+i.id).hidden=!n;$('q-'+i.id).textContent=n+i.unit;$('n-'+i.id).firstChild.disabled=n<2}}
  for(const c of['portrait','artist']){const y=$('oLong-'+c).checked;$('extBox-'+c).hidden=!y;if(!y)$('extT-'+c).selectedIndex=0}
  $('fastSub').hidden=!$('oFast').checked;if(!$('oFast').checked)$('fPic').checked=$('fMov').checked=false;
- const trip=on.some(i=>i.trip), go2=trip&&fare?fare:0, dig=$('oDig').checked&&on.some(i=>i.c==='live')?DIGEST:0, stn=sta&&sta.replace(/(\(.*)?$/,'駅$1');
+ const trip=on.some(i=>i.trip), go2=trip&&fare?fare:0, dig=$('oDig').checked&&on.some(i=>i.c==='live')?q.liveall?DIGEST_ALL:DIGEST:0, stn=sta&&sta.replace(/(\(.*)?$/,'駅$1');
  const add=[trip&&fare===null&&'交通費',...new Set(ex.filter(i=>i.startsWith('oLong')&&on.some(x=>x.c===opts[i].c)).map(wish)),q.liveall&&lt()==='both'&&!$('oMain').checked&&'ライブ映像'].filter(Boolean);
  const cost=on.length?yen(sum+go2+dig)+'〜':'', inc=go2||night||dig?`${on.some(i=>i.c==='edit')?'撮影・編集':'撮影'} ${yen(sum)}〜${night?on.every(i=>!i.trip||isN(i))?'（深夜帯の撮影 ×1.5）':`（${kinds(on.filter(isN))}は深夜帯 ×1.5）`:''}${dig?` ＋ ダイジェスト作成 ${yen(dig)}`:''}${go2?` ＋ 交通費 ${yen(go2)}`:''}`:'', names=on.map(label).join('、'), date=day&&jp(day)+(sched[day]==='part'?' △時間帯によって可':'');
  $('total').textContent=cost||'0円';$('tNames').textContent=names;$('tNames').hidden=!names;$('toContact').hidden=$('clr').hidden=!names;
