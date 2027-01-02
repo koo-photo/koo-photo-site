@@ -23,7 +23,7 @@ const PG={
  'price-artist':{u:'/price/artist/',n:'アーティスト写真/ジャケット写真の料金',t:`アーティスト写真（アー写）・ジャケット写真撮影の料金 ${from('artist')}〜 | ${N}`,d:`アーティスト写真・ジャケット写真の撮影は、1〜1.5時間、30枚以上の納品で${from('artist')}〜（税込、交通費別）。納期は1週間程度です。`},
  'price-movie':{u:'/price/movie/',n:'動画撮影・編集の料金',t:`MV・ショート動画の撮影と編集の料金 | ${N}`,d:'SNS縦動画（ショート動画）の撮影33,000円〜、MV撮影55,000円〜（税込、交通費別）。'},
  'price-edit':{u:'/price/edit/',n:'YouTube動画の編集の料金',t:`YouTube動画の編集の料金 ${from('edit')}〜 | ${N}`,d:`YouTube動画の編集は1分尺${from('edit')}〜。カット、テロップ、SE、BGMなど。納期は3〜7日です。`},
- delivery:{u:'/info/',n:'ご案内',t:`ご依頼の流れ・納期・キャンセル料 | ${N}`,d:'撮影のご依頼の流れ、ライブ写真・映像の納期、納品方法、キャンセル料、写真の使用、データの保存期間について。'},
+ delivery:{u:'/info/',n:'ご案内',t:`ご依頼の流れ・よくある質問 | ${N}`,d:'撮影のご依頼の流れ、ライブ写真・映像の納期、納品方法、キャンセル料、写真の使用、データの保存期間、よくある質問について。'},
  contact:{u:'/contact/',n:'ご相談・お問い合わせ',t:`ご相談・お問い合わせ・空き状況 | ${N}`,d:'撮影のご相談・お問い合わせ。空き状況カレンダーから希望日を選び、メールかInstagram・XのDMで送れます。'}
 };
 for(const c of cats0)if(c.hide)delete PG['price-'+c.id];
@@ -39,10 +39,11 @@ H=swap(H,"a.hash===`#${p}-${b}`","a.getAttribute('href')===PATHS[`${p}-${b}`]");
 H=swap(H,'href="#price-${c.id}"',"href=\"${PATHS['price-'+c.id]}\"");
 {const i=H.indexOf("document.addEventListener('click',e=>{const a=e.target.closest('a[href^=\"#\"]')"),j=H.indexOf('\n',i);if(i<0)throw Error('click');
 H=H.slice(0,i)+`document.addEventListener('click',e=>{
- const a=e.target.closest('a[href^="/"]');if(!a||a.target||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const a=e.target.closest('a[href^="/"]');if(!a||!TITLES[new URL(a.href).pathname]||a.target||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  e.preventDefault();if(a.href!==location.href)history.pushState(null,'',a.href);document.title=TITLES[location.pathname]||document.title;go()});
 addEventListener('popstate',()=>{document.title=TITLES[location.pathname]||document.title;go()});`+H.slice(j)}
-H=H.replace(/<a href="#edit">.*?<\/a><a href="#photos">.*?<\/a>/,'');
+H=H.replace(/<a href="#edit">.*?<\/a><a href="#photos">.*?<\/a>/,'<a href="/en/" lang="en" hreflang="en">English</a>');
+H=swap(H,'</nav>\n <div class="sns">','<a href="/en/" lang="en" hreflang="en">English</a></nav>\n <div class="sns">');
 H=H.replace(/href="#([\w-]+)"/g,(m,k)=>{if(!PG[k])throw Error('リンク先なし: '+m);return `href="${U(k)}"`});
 
 // ---- 最初から文章と写真が入ったHTMLにする（JavaScriptを動かさない検索・AIにも読めるように） ----
@@ -75,6 +76,7 @@ const ld=k=>{const [p,b]=k.split('-'),g=[];
  g.push(person,service);
  if(p==='gallery')g.push({'@type':'ImageGallery',name:PG[k].n,url:url(U(k)),image:P.works.filter(w=>w.c===b).map(photo)});
  if(p==='price')g.push(offers(b));
+ if(p==='delivery')g.push({'@type':'FAQPage',mainEntity:[...parts.delivery.split('class="faq"')[1].matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map(m=>({'@type':'Question',name:m[1],acceptedAnswer:{'@type':'Answer',text:m[2].replace(/<[^>]+>/g,'')}}))});
  if(k!=='works')g.push({'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'ホーム',item:BASE+'/'},{'@type':'ListItem',position:2,name:PG[k].n,item:url(U(k))}]});
  return JSON.stringify({'@context':'https://schema.org','@graph':g}).replace(/</g,'\\u003c')};
 
@@ -97,12 +99,13 @@ fs.mkdirSync(out+'/img');for(const s of used)fs.copyFileSync(s,path.join(out,s))
 const pagesJs=`{const S=${JSON.stringify(parts).replace(/</g,'\\u003c')};const n=document.currentScript;for(const k in S)if(!document.querySelector('section[data-p='+k+']'))n.insertAdjacentHTML('beforebegin',S[k])}`;
 // 古いブラウザキャッシュと混ざらないように、中身が変わるとURLも変える
 const PV=require('crypto').createHash('sha1').update(pagesJs).digest('hex').slice(0,8);w('pages.js',pagesJs);
+const ALT=`<link rel="alternate" hreflang="ja" href="${url('/')}"><link rel="alternate" hreflang="en" href="${url('/en/')}">`;
 const page=(k,o={})=>{
  const g=PG[k],[p]=k.split('-');let s=H;
  s=s.replace(/<title>[\s\S]*?<meta name="description"[^>]*>/,()=>`<base href="/">
 <title>${esc(o.t||g.t)}</title>
 <meta name="description" content="${esc(g.d)}">
-${o.no?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${url(g.u)}">`}
+${o.no?'<meta name="robots" content="noindex">':`<link rel="canonical" href="${url(g.u)}">${k==='works'?ALT:''}`}
 ${C.gsc?`<meta name="google-site-verification" content="${esc(C.gsc)}">\n`:''}<meta property="og:type" content="website"><meta property="og:site_name" content="${N}"><meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="${esc(g.t)}"><meta property="og:description" content="${esc(g.d)}"><meta property="og:url" content="${url(g.u)}"><meta property="og:image" content="${url('/og.jpg')}">
 <meta name="twitter:card" content="summary_large_image">
@@ -115,12 +118,13 @@ ${ga}`);
  s=s.replace('<footer>','<script src="/pages.js?v='+PV+'"></script>\n<footer>');
  return s};
 for(const k in PG)w(PG[k].u.slice(1)+'index.html',page(k));
+w('en/index.html',require('./en.js')({H,C,P,items,url,esc,ALT,ga,img,wall}));
 w('404.html',page('works',{t:`ページが見つかりません | ${N}`,no:1}));
 w('favicon.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#222"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>');
 const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
 const imgs=k=>k==='works'?P.works:k.startsWith('gallery-')?P.works.filter(x=>x.c===k.slice(8)):[];
-w('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${Object.keys(PG).map(k=>`<url><loc>${url(U(k))}</loc><lastmod>${day}</lastmod>${imgs(k).map(i=>`<image:image><image:loc>${url('/'+i.src)}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
+w('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${Object.keys(PG).map(k=>`<url><loc>${url(U(k))}</loc><lastmod>${day}</lastmod>${imgs(k).map(i=>`<image:image><image:loc>${url('/'+i.src)}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n<url><loc>${url('/en/')}</loc><lastmod>${day}</lastmod></url>\n</urlset>\n`);
 w('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
-w('llms.txt',`# ${N}（_Koo_photo_）\n\n> ${PG.works.d}\n\n## 料金\n${cats.map(c=>`### ${c.n}\n${items.filter(i=>i.c===c.id).map(i=>`- ${i.n}：${yen(i.p)}〜${i.tax?`（${i.tax}）`:''} ${i.d}`).join('\n')}${c.note?`\n- ${c.note}`:''}`).join('\n\n')}\n\n## オプション\n- ライブ撮影は「写真のみ」「映像のみ」「写真と映像」から選べる。30・45・60分以内はどれも同じ料金。写真と映像の納品枚数は、割合により変動。イベント通し・ワンマンは、映像のみ、または写真と映像の場合33,000円〜\n- ダイジェスト作成：30・45・60分以内は＋5,500円、イベント通し・ワンマンは＋11,000円\n- ライブ撮影の即納：追加料金なし\n- プロフィール・ポートレート撮影、アーティスト写真/ジャケット写真の撮影時間の延長：30分ごとに＋2,500円\n- プロフィール・ポートレート撮影のカット数の追加：10カットごとに＋1,500円（40カットは＋20カットまで、80カットは＋40カットまで）\n- 深夜帯（23:00〜5:00）の撮影：交通費を除いた料金が×1.5\n\n## 交通費\n電車での往復分。1,000円以下は1,000円、それ以上は500円単位で切り上げ。料金のページで会場の最寄駅を入れると目安がわかります。\n\n## ページ\n${Object.keys(PG).map(k=>`- [${PG[k].n||'ホーム'}](${url(U(k))}): ${PG[k].d}`).join('\n')}\n\n## 連絡先\n- Instagram・X：@_koo_photo_\n- メール：koo.photo.0116@gmail.com\n`);
+w('llms.txt',`# ${N}（_Koo_photo_）\n\n> ${PG.works.d}\n\n## 料金\n${cats.map(c=>`### ${c.n}\n${items.filter(i=>i.c===c.id).map(i=>`- ${i.n}：${yen(i.p)}〜${i.tax?`（${i.tax}）`:''} ${i.d}`).join('\n')}${c.note?`\n- ${c.note}`:''}`).join('\n\n')}\n\n## オプション\n- ライブ撮影は「写真のみ」「映像のみ」「写真と映像」から選べる。30・45・60分以内はどれも同じ料金。写真と映像の納品枚数は、割合により変動。イベント通し・ワンマンは、映像のみ、または写真と映像の場合33,000円〜\n- ダイジェスト作成：30・45・60分以内は＋5,500円、イベント通し・ワンマンは＋11,000円\n- ライブ撮影の即納：追加料金なし\n- プロフィール・ポートレート撮影、アーティスト写真/ジャケット写真の撮影時間の延長：30分ごとに＋2,500円\n- プロフィール・ポートレート撮影のカット数の追加：10カットごとに＋1,500円（40カットは＋20カットまで、80カットは＋40カットまで）\n- 深夜帯（23:00〜5:00）の撮影：交通費を除いた料金が×1.5\n\n## 交通費\n電車での往復分。1,000円以下は1,000円、それ以上は500円単位で切り上げ。料金のページで会場の最寄駅を入れると目安がわかります。\n\n## ページ\n${Object.keys(PG).map(k=>`- [${PG[k].n||'ホーム'}](${url(U(k))}): ${PG[k].d}`).join('\n')}\n- [English](${url('/en/')}): Rates and booking information in English\n\n## 連絡先\n- Instagram・X：@_koo_photo_\n- メール：koo.photo.0116@gmail.com\n`);
 w('.nojekyll','');if(C.cname!==false)w('CNAME',new URL(BASE).hostname+'\n');
 console.log(`${Object.keys(PG).length}ページを書き出しました → ${out}/ （${BASE}、GA4: ${C.ga4||'未設定'}）`);

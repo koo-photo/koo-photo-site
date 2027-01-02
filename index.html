@@ -46,7 +46,7 @@ body[data-p=works] section:not([data-p=works]),body[data-p=gallery] section:not(
 /* 表示するページを #名前 で切り替える。['ページ','その中の分類','その中の場所'] */
 const VIEWS={works:['works'],'gallery-live':['gallery','live'],'gallery-artist':['gallery','artist'],'gallery-portrait':['gallery','portrait'],
  'price-live':['price','live'],'price-portrait':['price','portrait'],'price-artist':['price','artist'],'price-movie':['price','movie'],'price-edit':['price','edit'],
- delivery:['delivery'],profile:['works','','s-profile'],contact:['contact'],photos:['photos'],
+ delivery:['delivery'],faq:['delivery','','s-faq'],profile:['works','','s-profile'],contact:['contact'],photos:['photos'],
  calendar:['contact','','s-calendar'],edit:['contact','','s-calendar'],request:['contact','','s-request'],
  gallery:['gallery','live'],'gallery-music':['gallery','live'],price:['price','live'],order:['price','live']};
 const viewNow=()=>VIEWS[location.hash.slice(1)]||VIEWS.works;
@@ -334,6 +334,7 @@ form [aria-invalid=true]{border:2px solid #c02616}
 .info dt{font:700 16px/1.8 var(--body)}
 .info ul,.info ol{margin:0;padding-left:1.3em}
 @media(max-width:560px){.info>div{grid-template-columns:minmax(0,1fr)}}
+.faqh{margin-top:clamp(48px,7vw,72px)}.faq{margin-top:20px}.faq>div{padding:18px 0;border-top:1px solid var(--line)}.faq dt{font:700 16px/1.7 var(--body)}.faq dd{margin-top:4px}
 </style>
 <section data-p="delivery">
  <div class="col">
@@ -347,6 +348,19 @@ form [aria-invalid=true]{border:2px solid #c02616}
    <div><dt>写真・映像の使用</dt><dd><ul><li>納品データはご自由にお使いいただいて大丈夫です。</li><li>メンションまたはタグ付けをお願いいたします。</li><li>Webサイトに記載する際は、ユーザーIDの記載をお願いいたします。</li></ul></dd></div>
    <div><dt>データの保存</dt><dd>納品データ（写真・映像・音源）は、撮影月を含む3ヶ月間保存しております。再納品が必要な場合はお申し付けください。それ以前のデータの再納品はできかねます。</dd></div>
    <div><dt>データの破損</dt><dd>撮影データは4重のバックアップを行い、細心の注意を払って管理しておりますが、データが破損して納品ができない場合があります。その場合は、交通費を除いて依頼費の半額をお返しいたします。</dd></div>
+  </dl>
+  <h3 class="faqh" id="s-faq">よくある質問</h3>
+  <dl class="faq">
+   <div><dt>日程や会場が決まっていなくても相談できますか？</dt><dd>はい。決まっていないことは空欄のままで大丈夫です。日程の確認やご質問だけでもお送りください。</dd></div>
+   <div><dt>空いている日はどこで見られますか？</dt><dd><a href="#contact">ご相談・お問い合わせ</a>のカレンダーで確認できます。○はご相談可、△は時間帯によって可、×は予約済みです。</dd></div>
+   <div><dt>料金はいくらになりますか？</dt><dd><a href="#price-live">料金</a>のページでメニューと会場の最寄駅を選ぶと、交通費を含めた概算が出ます。正式な金額は、内容をうかがってからお伝えします。</dd></div>
+   <div><dt>ライブの写真と映像を、両方お願いできますか？</dt><dd>はい。30分・45分・60分以内のメニューは、写真のみでも、写真と映像の両方でも同じ料金です。イベント通し・ワンマンは、映像が入る場合33,000円〜です。</dd></div>
+   <div><dt>ライブの写真を当日に受け取れますか？</dt><dd>即納をご希望の場合は、前日までにお伝えください。追加料金はかかりません。</dd></div>
+   <div><dt>深夜のライブも撮影できますか？</dt><dd>はい。23:00〜5:00の撮影は、交通費を除いた料金が×1.5になります。</dd></div>
+   <div><dt>撮影時間やカット数を増やせますか？</dt><dd>プロフィール・ポートレート撮影とアーティスト写真/ジャケット写真は、30分ごとに＋2,500円で延長できます。プロフィール・ポートレート撮影は、10カットごとに＋1,500円で追加できます。</dd></div>
+   <div><dt>撮影場所の許可は誰が取りますか？</dt><dd>プロフィール・ポートレート撮影の撮影許可は、ご依頼者様にお願いしています。</dd></div>
+   <div><dt>支払いはいつですか？</dt><dd>撮影前にお渡しください。</dd></div>
+   <div><dt>もらった写真や映像は、SNSやHPに使えますか？</dt><dd>はい、ご自由にお使いください。SNSではメンションかタグ付けを、WebサイトではユーザーID（@_koo_photo_）の記載をお願いします。</dd></div>
   </dl>
  </div>
 </section>

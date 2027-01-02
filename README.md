@@ -7,6 +7,8 @@
 - `photos.json`：写真の一覧。`c` は live / artist / portrait。`s:1` はホームのスライドに出す写真。`videos` は動画撮影・編集のページに出すYouTube動画（`id`、`cap`、縦動画は `v:1`）。
 - `schedule.json`：空き状況。`full`＝予約済み、`part`＝時間帯によって可。書いていない日はご相談可。
 - `config.json`：`url` 公開先、`ga4` アクセス解析の測定ID（空なら計測なし）、`gsc` Search Consoleの確認コード。
+- `en.js`：英語の案内ページ（/en/）。料金は `index.html` の `items` から入る。メニューや案内の文章を変えたら、ここの英語も直す。
+- よくある質問は `index.html` の `id="s-faq"` にあり、ご案内のページに出る。
 - `static.js`：上の内容から `docs/` を書き出します。`docs/` は直接編集しません。
 
 ## 更新
